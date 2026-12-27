@@ -1,4 +1,6 @@
 .agents/
+/.codex/
+/skills-lock.json
 process/
 .taste-skill/
 AGENTS.md
