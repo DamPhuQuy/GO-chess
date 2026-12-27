@@ -1,3 +1,4 @@
+import { BadRequestException } from '@nestjs/common';
 import bcrypt from 'bcrypt';
 
 const SALT_ROUNDS = 10;
@@ -6,6 +7,9 @@ const SALT_ROUNDS = 10;
  * Hashes a plaintext password using BCrypt.
  */
 export function hashPassword(password: string): string {
+  if (Buffer.byteLength(password) > 72) {
+    throw new BadRequestException('Mật khẩu không được vượt quá 72 byte UTF-8.');
+  }
   return bcrypt.hashSync(password, SALT_ROUNDS);
 }
 

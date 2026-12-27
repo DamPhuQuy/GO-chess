@@ -20,7 +20,7 @@ function NotFoundPage() {
 
 function AppRoutes() {
   const [location] = useLocation();
-  const { gameState, playerProfile } = useGameSession();
+  const { gameState, playerProfile, logout, isRequestPending, isRestoring } = useGameSession();
   const playerColor = gameState?.opponentType === "HUMAN" && playerProfile
     ? gameState.blackPlayerId === playerProfile.id ? "Đen" : gameState.whitePlayerId === playerProfile.id ? "Trắng" : null
     : gameState ? "Đen" : null;
@@ -38,7 +38,14 @@ function AppRoutes() {
             <Link href="/" aria-current={location === "/" ? "page" : undefined}>Chơi cờ</Link>
             <Link href="/docs" aria-current={location === "/docs" ? "page" : undefined}>Luật chơi</Link>
           </nav>
-          <span className="header-note">{playerProfile ? `Người chơi · ${playerProfile.username}` : "9×9 · 19×19"}</span>
+          {playerProfile ? (
+            <div className="account-actions">
+              <span>{playerProfile.username}</span>
+              <button type="button" className="text-link" onClick={logout} disabled={isRequestPending || isRestoring}>
+                Đăng xuất
+              </button>
+            </div>
+          ) : <span className="header-note">9×9 · 19×19</span>}
         </div>
       </header>
 

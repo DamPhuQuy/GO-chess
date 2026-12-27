@@ -170,6 +170,32 @@ button:focus-visible,
   letter-spacing: 0.02em;
 }
 
+.account-actions,
+.history-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+
+.account-actions {
+  justify-self: end;
+  font-size: 14px;
+  padding-left: 16px;
+}
+
+.history-row {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.account-actions button,
+.history-row button {
+  flex: none;
+}
+
 .site-footer {
   min-height: 68px;
   margin-top: auto;
@@ -331,6 +357,7 @@ h3 {
 }
 
 .setup-copy {
+  min-width: 0;
   max-width: 660px;
 }
 
@@ -411,16 +438,6 @@ h3 {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.5;
-}
-
-.profile-active {
-  margin: 16px 0 0;
-  color: var(--muted);
-  font-size: 14px;
-}
-
-.profile-active strong {
-  color: var(--text);
 }
 
 .inline-fields {
@@ -770,6 +787,8 @@ h3 {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   gap: 24px;
 }
 
@@ -785,6 +804,7 @@ h3 {
   margin: 0 0 24px;
   padding: 18px 22px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 18px;
@@ -1398,6 +1418,18 @@ h3 {
 
   .header-note {
     display: none;
+  }
+
+  .account-actions {
+    grid-column: 1 / -1;
+    justify-self: stretch;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .header-inner:has(.account-actions) {
+    row-gap: 0;
+    padding-top: 8px;
   }
 
   .setup-page {

@@ -10,8 +10,4 @@ export class JoinGameDto {
   @IsOptional()
   @IsString()
   password?: string;
-
-  @IsOptional()
-  @IsString()
-  playerId?: string;
 }

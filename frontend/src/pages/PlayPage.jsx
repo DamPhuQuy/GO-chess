@@ -1,51 +1,15 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import BoardPreview from "../components/BoardPreview.jsx";
 import GoBoard from "../components/GoBoard.jsx";
 import { useGameSession } from "../context/GameSessionContext.jsx";
 
 const DIFFICULTY_OPTIONS = [
-  {
-    id: "beginner",
-    title: "Tập sự",
-    rank: "20–15 Kyu",
-    visits: 5,
-    description: "Nhẹ nhàng, làm quen luật và thế cờ",
-  },
-  {
-    id: "easy",
-    title: "Dễ",
-    rank: "12–10 Kyu",
-    visits: 20,
-    description: "Biết giữ góc và nối quân cơ bản",
-  },
-  {
-    id: "medium",
-    title: "Trung bình",
-    rank: "7–5 Kyu",
-    visits: 80,
-    description: "Thế cờ cân bằng, giữ hình chắc chắn (Khuyên dùng)",
-  },
-  {
-    id: "hard",
-    title: "Khó",
-    rank: "3–1 Kyu",
-    visits: 250,
-    description: "Đọc cờ sâu, đòn góc và bao vây nhạy bén",
-  },
-  {
-    id: "master",
-    title: "Cao thủ",
-    rank: "Đẳng cấp Dan",
-    visits: 800,
-    description: "Sức mạnh tính toán sâu nhất của KataGo",
-  },
-  {
-    id: "custom",
-    title: "Tùy chỉnh",
-    rank: "Tự chọn",
-    visits: null,
-    description: "Tự cấu hình số lượt tính toán MCTS (1–2000)",
-  },
+  { id: "beginner", title: "Tập sự", visits: 5 },
+  { id: "easy", title: "Dễ", visits: 20 },
+  { id: "medium", title: "Trung bình", visits: 80 },
+  { id: "hard", title: "Khó", visits: 250 },
+  { id: "master", title: "Cao thủ", visits: 800 },
+  { id: "custom", title: "Tùy chỉnh" },
 ];
 
 function formatScore(score) {
@@ -53,22 +17,8 @@ function formatScore(score) {
 }
 
 function getDifficultyLabel(difficulty, visits) {
-  switch (difficulty) {
-    case "beginner":
-      return "Tập sự (20–15K)";
-    case "easy":
-      return "Dễ (12–10K)";
-    case "medium":
-      return "Trung bình (7–5K)";
-    case "hard":
-      return "Khó (3–1K)";
-    case "master":
-      return "Cao thủ (Dan)";
-    case "custom":
-      return `Tùy chỉnh (${visits ?? "?"}v)`;
-    default:
-      return "Tiêu chuẩn";
-  }
+  if (difficulty === "custom") return `Tùy chỉnh (${visits} lượt)`;
+  return DIFFICULTY_OPTIONS.find(option => option.id === difficulty)?.title ?? "Tiêu chuẩn";
 }
 
 function Notice({ notice }) {
@@ -85,16 +35,36 @@ function Notice({ notice }) {
   );
 }
 
-function SetupPage({
-  playerProfile,
-  registerPlayer,
-  isRequestPending,
-  notice,
-  canRetryRestore,
-  startGame,
-  joinGame,
-  retryRestore,
-}) {
+function GameHistory() {
+  const { gameHistory, loadHistory, resumeGame, isRequestPending } = useGameSession();
+  return (
+    <details className="setup-block" onToggle={(event) => { if (event.currentTarget.open) loadHistory(); }}>
+      <summary>Lịch sử ván cờ</summary>
+      {!gameHistory && isRequestPending && <p role="status">Đang tải lịch sử…</p>}
+      {gameHistory?.length === 0 && <p className="form-hint">Bạn chưa có ván cờ nào.</p>}
+      {gameHistory?.map((game) => (
+        <div className="history-row" key={game.id}>
+          <div>
+            <strong>{game.name}</strong>
+            <p className="form-hint">
+              {game.board_size}×{game.board_size} · {game.opponent_type === "BOT" ? "Máy" : "Người chơi"}
+              {" · "}{new Date(game.updated_at).toLocaleDateString("vi-VN")}
+            </p>
+          </div>
+          <button className="text-link" type="button" disabled={isRequestPending} onClick={() => resumeGame(game.id)}>
+            {game.status === "ACTIVE" ? "Tiếp tục" : "Xem kết quả"}
+          </button>
+        </div>
+      ))}
+    </details>
+  );
+}
+
+function SetupPage() {
+  const {
+    playerProfile, authenticatePlayer, isRequestPending, notice, canRetryRestore,
+    startGame, joinGame, retryRestore,
+  } = useGameSession();
   const [boardSize, setBoardSize] = useState(9);
   const [difficulty, setDifficulty] = useState("medium");
   const [customVisits, setCustomVisits] = useState(100);
@@ -102,16 +72,27 @@ function SetupPage({
   const [gameMode, setGameMode] = useState("PUBLIC");
   const [gameName, setGameName] = useState("");
   const [gamePassword, setGamePassword] = useState("");
-  const [username, setUsername] = useState("");
-  const [accountPassword, setAccountPassword] = useState("");
-  const [showProfileForm, setShowProfileForm] = useState(false);
+  const [isRegistering, setIsRegistering] = useState(false);
+  const profileForm = useRef(null);
   const [inviteCode, setInviteCode] = useState("");
   const [joinPassword, setJoinPassword] = useState("");
 
+  useEffect(() => {
+    if (playerProfile) return;
+    setGamePassword("");
+    setInviteCode("");
+    setJoinPassword("");
+  }, [playerProfile]);
+
   const needsProfile = opponentType === "HUMAN";
+  const shouldSignIn = needsProfile && !playerProfile;
   const canStart = !isRequestPending
-    && (!needsProfile || playerProfile)
-    && (!needsProfile || gameMode !== "PRIVATE" || gamePassword.trim().length > 0);
+    && (!needsProfile || shouldSignIn || gameMode !== "PRIVATE" || gamePassword.trim().length > 0);
+
+  function focusLogin() {
+    profileForm.current.open = true;
+    profileForm.current.querySelector("input").focus();
+  }
 
   const handleStart = () => {
     if (!canStart) return;
@@ -122,15 +103,19 @@ function SetupPage({
       gameMode: needsProfile ? gameMode : "PUBLIC",
     };
     if (difficulty === "custom" && opponentType === "BOT") settings.customVisits = Number(customVisits);
-    if (gameName.trim()) settings.name = gameName.trim();
-    if (gameMode === "PRIVATE") settings.password = gamePassword;
+    if (needsProfile && gameName.trim()) settings.name = gameName.trim();
+    if (needsProfile && gameMode === "PRIVATE") settings.password = gamePassword;
     startGame(settings);
   };
 
-  const handleRegister = async (event) => {
+  const handleAuthentication = async (event) => {
     event.preventDefault();
-    const profile = await registerPlayer({ username: username.trim(), password: accountPassword });
-    if (profile) setAccountPassword("");
+    const fields = new FormData(event.currentTarget);
+    const hasSignedIn = await authenticatePlayer({
+      username: fields.get("username").trim(),
+      password: fields.get("password"),
+    }, isRegistering);
+    if (hasSignedIn) setIsRegistering(false);
   };
 
   const handleJoin = (event) => {
@@ -146,13 +131,13 @@ function SetupPage({
             <p className="eyebrow">Cờ vây · Bàn 9×9 và 19×19</p>
             <h1 id="setup-heading">Chọn đối thủ. Bắt đầu một ván cờ.</h1>
             <p className="page-intro">
-              Chơi cùng KataGo hoặc mời bạn bè vào phòng riêng. Có bàn 9×9 cho ván nhanh và bàn 19×19 cho ván tiêu chuẩn.
+              Chơi với máy hoặc mời bạn bè vào phòng riêng. Có bàn 9×9 cho ván nhanh và bàn 19×19 cho ván tiêu chuẩn.
             </p>
 
         <div className="setup-options" aria-busy={isRequestPending}>
           <h2 className="setup-section-title">Đối thủ trong ván</h2>
           <div className="board-selection-grid" role="radiogroup" aria-label="Loại đối thủ">
-            {[{ id: "BOT", title: "KataGo", description: "Chơi một mình, có thể chọn độ khó" }, { id: "HUMAN", title: "Người chơi", description: "Tạo phòng và mời đối thủ bằng mã" }].map((option) => (
+            {[{ id: "BOT", title: "Máy", description: "Chơi một mình, có thể chọn độ khó" }, { id: "HUMAN", title: "Người chơi", description: "Tạo phòng và mời đối thủ bằng mã" }].map((option) => (
               <button
                 key={option.id}
                 type="button"
@@ -168,23 +153,27 @@ function SetupPage({
             ))}
           </div>
 
-          {(needsProfile || showProfileForm) && !playerProfile && (
-            <details className="profile-form setup-block" open={needsProfile || showProfileForm}>
-              <summary>Tạo hồ sơ chơi</summary>
-              <form onSubmit={handleRegister}>
-              <p className="form-hint">Hồ sơ giúp máy chủ nhận diện lượt đi của bạn trong phòng. Hồ sơ được lưu trên thiết bị này.</p>
-              <label htmlFor="player-username">Tên người chơi</label>
-              <input id="player-username" autoComplete="username" minLength="3" maxLength="32" pattern="[a-zA-Z0-9_-]+" required value={username} onChange={(event) => setUsername(event.target.value)} />
-              <label htmlFor="player-password">Mật khẩu hồ sơ</label>
-              <input id="player-password" type="password" autoComplete="new-password" minLength="6" maxLength="128" required value={accountPassword} onChange={(event) => setAccountPassword(event.target.value)} />
-                <button className="button button--secondary" type="submit" disabled={isRequestPending}>Tạo hồ sơ</button>
+          {playerProfile ? <GameHistory /> : (
+            <details className="profile-form setup-block" ref={profileForm} open={needsProfile}>
+              <summary>Đăng nhập hoặc đăng ký</summary>
+              <form onSubmit={handleAuthentication}>
+                <p className="form-hint">Đăng nhập để chơi với bạn bè và tiếp tục các ván đã lưu.</p>
+                <label htmlFor="player-username">Tên người chơi</label>
+                <input id="player-username" name="username" autoComplete="username" minLength="3" maxLength="32" pattern="[a-zA-Z0-9_\-]+" required />
+                <label htmlFor="player-password">Mật khẩu</label>
+                <input id="player-password" name="password" type="password" autoComplete={isRegistering ? "new-password" : "current-password"} minLength="6" maxLength="128" required />
+                <div className="inline-fields">
+                  <button className="button button--secondary" type="submit" disabled={isRequestPending}>
+                    {isRegistering ? "Đăng ký" : "Đăng nhập"}
+                  </button>
+                  <button className="text-link" type="button" disabled={isRequestPending} onClick={() => setIsRegistering(!isRegistering)}>
+                    {isRegistering ? "Đã có tài khoản? Đăng nhập" : "Chưa có tài khoản? Đăng ký"}
+                  </button>
+                </div>
               </form>
             </details>
           )}
-
-          {playerProfile && needsProfile && (
-            <p className="profile-active" role="status">Đang chơi với hồ sơ <strong>{playerProfile.username}</strong>.</p>
-          )}
+          <Notice notice={notice} />
 
           {needsProfile && (
             <div className="setup-block">
@@ -239,12 +228,12 @@ function SetupPage({
               </option>
             ))}
           </select>
-          <p className="difficulty-hint">Số lượt tính toán của KataGo cho mỗi nước đi.</p>
+          <p className="difficulty-hint">Số lượt tính là mức tối đa cho mỗi nước. Máy dự phòng sẽ đi thay nếu KataGo không phản hồi kịp.</p>
 
           {difficulty === "custom" && (
             <div className="custom-visits-box">
               <label htmlFor="custom-visits-input">
-                Số lượt tính toán (MCTS visits, từ 1 đến 2000):
+                Số lượt tính tối đa (1–2.000)
               </label>
               <input
                 id="custom-visits-input"
@@ -264,28 +253,23 @@ function SetupPage({
             type="button"
             className="button button--primary start-game-button"
             disabled={!canStart}
-            onClick={handleStart}
+            onClick={shouldSignIn ? focusLogin : handleStart}
           >
-            {isRequestPending
-              ? "Đang khởi tạo ván…"
-              : needsProfile && !playerProfile
-                ? "Tạo hồ sơ để mở phòng"
-              : `Bắt đầu ván ${boardSize}×${boardSize}`}
+            {shouldSignIn ? "Đăng nhập để mở phòng" : `Bắt đầu ván ${boardSize}×${boardSize}`}
           </button>
 
           {canRetryRestore && (
-            <button className="text-link restore-link" type="button" onClick={retryRestore}>
+            <button className="text-link restore-link" type="button" disabled={isRequestPending} onClick={retryRestore}>
               Thử khôi phục ván trước
             </button>
           )}
-          <Notice notice={notice} />
 
           <details className="join-room setup-block">
             <summary id="join-room-heading">Mã phòng</summary>
             {!playerProfile ? (
               <>
-              <p className="form-hint">Tạo hồ sơ người chơi trước để vào phòng nhiều người.</p>
-              <button className="text-link" type="button" onClick={() => setShowProfileForm(true)}>Tạo hồ sơ người chơi</button>
+              <p className="form-hint">Đăng nhập trước khi vào phòng.</p>
+              <button className="text-link" type="button" onClick={focusLogin}>Đăng nhập hoặc đăng ký</button>
               </>
             ) : (
               <form onSubmit={handleJoin}>
@@ -302,7 +286,7 @@ function SetupPage({
           <aside className="setup-art" aria-label="Hình minh họa bàn cờ vây">
             <div className="preview-label">
               <span className="preview-ring" aria-hidden="true" />
-              <span>Bàn cờ · {boardSize}×{boardSize} · {opponentType === "BOT" ? "KataGo" : "Đối kháng"}</span>
+              <span>Bàn cờ · {boardSize}×{boardSize} · {opponentType === "BOT" ? "Máy" : "Đối kháng"}</span>
             </div>
             <BoardPreview />
           </aside>
@@ -315,27 +299,24 @@ function SetupPage({
 function FinalScore({ gameState, playerColor, opponentName }) {
   if (gameState.status !== "finished" || !gameState.result) return null;
 
-  const { result } = gameState;
+  const { winner, reason, score } = gameState.result;
+  const hasWon = winner === playerColor;
   let resultMessage = "Ván cờ hòa.";
-  if (result.winner === "black") {
-    resultMessage = result.reason === "resignation"
-      ? (playerColor === "black" ? "Bạn đã đầu hàng." : `${opponentName} đã đầu hàng.`)
-      : (playerColor === "black" ? "Bạn thắng." : `${opponentName} thắng.`);
-  } else if (result.winner === "white") {
-    resultMessage = result.reason === "resignation"
-      ? (playerColor === "white" ? "Bạn đã đầu hàng." : `${opponentName} đã đầu hàng.`)
-      : (playerColor === "white" ? "Bạn thắng." : `${opponentName} thắng.`);
+  if (reason === "resignation") {
+    resultMessage = hasWon ? `${opponentName} đã đầu hàng. Bạn thắng.` : "Bạn đã đầu hàng.";
+  } else if (winner !== "draw") {
+    resultMessage = hasWon ? "Bạn thắng." : `${opponentName} thắng.`;
   }
 
-  const scoreDetails = result.score
-    ? `Đen ${formatScore(result.score.blackTotal)} · Trắng ${formatScore(result.score.whiteTotal)} (gồm 7,5 điểm komi) · ${result.score.neutralArea} điểm trung lập`
-    : "Kết thúc do đầu hàng.";
+  const scoreDetails = score
+    ? `Đen ${formatScore(score.blackTotal)} · Trắng ${formatScore(score.whiteTotal)} (gồm 7,5 điểm komi) · ${score.neutralArea} điểm trung lập`
+    : null;
 
   return (
     <section className="final-score" aria-labelledby="final-score-heading">
       <h2 id="final-score-heading">Kết quả</h2>
       <p className="result-message">{resultMessage}</p>
-      <p className="score-details">{scoreDetails}</p>
+      {scoreDetails && <p className="score-details">{scoreDetails}</p>}
     </section>
   );
 }
@@ -346,7 +327,7 @@ function GameStatus({ gameState, isHumanTurn, isComputerThinking, isWaitingForOp
 
   if (gameState.status !== "finished") {
     statusText = gameState.opponentType === "BOT"
-      ? (isComputerThinking ? "KataGo đang tính toán…" : isHumanTurn ? "Đến lượt bạn" : "Đến lượt KataGo")
+      ? (isComputerThinking ? "Máy đang tính toán…" : isHumanTurn ? "Đến lượt bạn" : `Đến lượt ${opponentName}`)
       : (isWaitingForOpponent ? "Đang chờ người chơi vào phòng…" : isHumanTurn ? "Đến lượt bạn" : `Đến lượt ${opponentName}`);
   }
 
@@ -354,7 +335,7 @@ function GameStatus({ gameState, isHumanTurn, isComputerThinking, isWaitingForOp
     <div className="turn-card" aria-live="polite" aria-atomic="true">
       <span className={`turn-stone turn-stone--${activeColor}`} aria-hidden="true" />
       <div>
-        <p className="eyebrow">{gameState.opponentType === "BOT" ? `Lượt đi · KataGo (${getDifficultyLabel(gameState.difficulty, gameState.visits)})` : "Lượt đi · Đấu với người chơi"}</p>
+        <p className="eyebrow">{gameState.opponentType === "BOT" ? `Lượt đi · ${opponentName}` : "Lượt đi · Đấu với người chơi"}</p>
         <p className="game-status">{statusText}</p>
       </div>
     </div>
@@ -373,16 +354,11 @@ function CaptureRow({ color, player, count }) {
   );
 }
 
-function ActiveGamePage({
-  gameState,
-  playerProfile,
-  isHumanTurn,
-  isRequestPending,
-  isComputerThinking,
-  notice,
-  submitAction,
-  startNewGame,
-}) {
+function ActiveGamePage() {
+  const {
+    gameState, playerProfile, isHumanTurn, isRequestPending, isComputerThinking,
+    notice, submitAction, returnToSetup, cancelRoom,
+  } = useGameSession();
   const canPlay = isHumanTurn && !isRequestPending;
   const [isResignConfirmationOpen, setIsResignConfirmationOpen] = useState(false);
   const [isCodeCopied, setIsCodeCopied] = useState(false);
@@ -390,8 +366,11 @@ function ActiveGamePage({
   const playerColor = isHumanGame && playerProfile
     ? gameState.blackPlayerId === playerProfile.id ? "black" : gameState.whitePlayerId === playerProfile.id ? "white" : null
     : "black";
-  const opponentName = isHumanGame ? "Đối thủ" : "KataGo";
+  const botName = { katago: "KataGo", fallback: "Máy dự phòng" }[gameState.botEngine] ?? "Máy";
+  const opponentName = isHumanGame ? "Đối thủ" : botName;
   const isWaitingForOpponent = isHumanGame && !gameState.whitePlayerId;
+  const roomLabel = gameState.gameMode === "PRIVATE" ? "Phòng riêng" : "Phòng công khai";
+  const botLabel = getDifficultyLabel(gameState.difficulty, gameState.visits);
 
   const copyInviteCode = async () => {
     try {
@@ -408,21 +387,25 @@ function ActiveGamePage({
       <header className="game-heading">
         <div>
           <p className="eyebrow">
-            Nước {gameState.moveNumber}{isHumanGame ? ` · ${gameState.gameMode === "PRIVATE" ? "Phòng riêng" : "Phòng công khai"}` : ` · ${getDifficultyLabel(gameState.difficulty, gameState.visits)}`}
+            Nước {gameState.moveNumber} · {isHumanGame ? roomLabel : `Mức đã chọn · ${botLabel}`}
           </p>
           <h1>{gameState.name || `Bàn ${gameState.size}×${gameState.size}`}</h1>
         </div>
-        {gameState.status === "finished" && (
-          <button className="button button--secondary" type="button" onClick={startNewGame}>
-            Chơi ván mới
+        {isWaitingForOpponent && playerProfile && gameState.creatorId === playerProfile.id ? (
+          <button className="button button--secondary" type="button" disabled={isRequestPending} onClick={cancelRoom}>
+            Hủy phòng
+          </button>
+        ) : (playerProfile || gameState.status === "finished") && (
+          <button className="button button--secondary" type="button" disabled={isRequestPending} onClick={returnToSetup}>
+            {gameState.status === "finished" ? "Chơi ván mới" : "Về trang chọn ván"}
           </button>
         )}
       </header>
 
-      {isHumanGame && gameState.inviteCode && (
+      {isWaitingForOpponent && gameState.inviteCode && (
         <section className="invite-banner" aria-label="Mã mời phòng">
           <div>
-            <p className="eyebrow">MÃ MỜI · {gameState.gameMode === "PRIVATE" ? "PHÒNG RIÊNG" : "PHÒNG CÔNG KHAI"}</p>
+            <p className="eyebrow">MÃ MỜI · {roomLabel}</p>
             <strong className="invite-code">{gameState.inviteCode}</strong>
           </div>
           <button className="button button--secondary" type="button" onClick={copyInviteCode}>
@@ -435,7 +418,7 @@ function ActiveGamePage({
         <section className="board-section" aria-labelledby="board-heading">
           <div className="board-section-heading">
             <h2 id="board-heading">Bàn cờ</h2>
-            <p>{canPlay ? "Chạm vào một điểm hoặc dùng phím mũi tên để chọn." : isWaitingForOpponent ? "Gửi mã mời để người chơi Trắng vào phòng." : "Đợi lượt của bạn để đặt quân."}</p>
+            <p>{gameState.status === "finished" ? "Ván cờ đã kết thúc." : canPlay ? "Chạm vào một điểm hoặc dùng phím mũi tên để chọn." : isWaitingForOpponent ? "Gửi mã mời để người chơi Trắng vào phòng." : "Đợi lượt của bạn để đặt quân."}</p>
           </div>
           <GoBoard
             key={gameState.id}
@@ -453,6 +436,9 @@ function ActiveGamePage({
             isWaitingForOpponent={isWaitingForOpponent}
             opponentName={opponentName}
           />
+          {gameState.botEngine === "fallback" && (
+            <p className="rules-note" role="status">KataGo không khả dụng. Máy dự phòng đã thực hiện lượt vừa rồi.</p>
+          )}
           <div className="capture-list" aria-label="Số quân đã bắt">
             <CaptureRow color="black" player={playerColor === "black" ? "Bạn" : isHumanGame ? "Đối thủ" : "Bạn"} count={gameState.captures.black} />
             <CaptureRow color="white" player={playerColor === "white" ? "Bạn" : opponentName} count={gameState.captures.white} />
@@ -510,57 +496,16 @@ function ActiveGamePage({
 }
 
 export default function PlayPage() {
-  const {
-    gameState,
-    playerProfile,
-    isRestoring,
-    isRequestPending,
-    isComputerThinking,
-    isHumanTurn,
-    notice,
-    canRetryRestore,
-    startGame,
-    joinGame,
-    registerPlayer,
-    submitAction,
-    startNewGame,
-    retryRestore,
-  } = useGameSession();
+  const { gameState, isRestoring } = useGameSession();
 
   if (isRestoring) {
     return (
       <main className="loading-page" id="main-content" role="status" aria-live="polite">
         <span className="loading-stone" aria-hidden="true" />
-        <p>Đang khôi phục ván cờ…</p>
+        <p>Đang khôi phục phiên chơi…</p>
       </main>
     );
   }
 
-  if (!gameState) {
-    return (
-      <SetupPage
-        playerProfile={playerProfile}
-        registerPlayer={registerPlayer}
-        isRequestPending={isRequestPending}
-        notice={notice}
-        canRetryRestore={canRetryRestore}
-        startGame={startGame}
-        joinGame={joinGame}
-        retryRestore={retryRestore}
-      />
-    );
-  }
-
-  return (
-    <ActiveGamePage
-      gameState={gameState}
-      playerProfile={playerProfile}
-      isHumanTurn={isHumanTurn}
-      isRequestPending={isRequestPending}
-      isComputerThinking={isComputerThinking}
-      notice={notice}
-      submitAction={submitAction}
-      startNewGame={startNewGame}
-    />
-  );
+  return gameState ? <ActiveGamePage /> : <SetupPage />;
 }

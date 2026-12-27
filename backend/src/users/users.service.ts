@@ -1,11 +1,21 @@
-import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
-import { hashPassword } from '../common/security.js';
+import { createHash, randomBytes } from 'node:crypto';
+import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
+import { hashPassword, verifyPassword } from '../common/security.js';
 import type { GameRecord, UserRecord } from '../database/database.types.js';
 import { UserRepository } from '../database/user.repository.js';
 import { CreateUserDto } from './create-user.dto.js';
 
 export type UserPublicProfile = Omit<UserRecord, 'password_hash'>;
 export type GamePublicRecord = Omit<GameRecord, 'password_game_hash'>;
+
+function hashSessionToken(token: string): string {
+  return createHash('sha256').update(token).digest('hex');
+}
+
+function readSessionHash(cookie?: string): string | null {
+  const token = cookie?.match(/(?:^|;\s*)goban_session=([a-f0-9]{64})(?:;|$)/)?.[1];
+  return token ? hashSessionToken(token) : null;
+}
 
 @Injectable()
 export class UsersService {
@@ -14,18 +24,42 @@ export class UsersService {
   registerUser(dto: CreateUserDto): UserPublicProfile {
     const existing = this.userRepository.findByUsername(dto.username);
     if (existing) {
-      throw new ConflictException('username is already registered');
+      throw new ConflictException('Tên người chơi đã được sử dụng.');
     }
 
     const passwordHash = hashPassword(dto.password);
     const user = this.userRepository.create({
       username: dto.username,
       password_hash: passwordHash,
-      role: dto.role,
     });
 
     const { password_hash: _omitted, ...profile } = user;
     return profile;
+  }
+
+  login(dto: CreateUserDto): UserPublicProfile {
+    const user = this.userRepository.findByUsername(dto.username);
+    if (!user || !verifyPassword(dto.password, user.password_hash)) {
+      throw new UnauthorizedException('Tên người chơi hoặc mật khẩu không đúng.');
+    }
+    const { password_hash: _omitted, ...profile } = user;
+    return profile;
+  }
+
+  createSession(id: string, lifetimeMs: number): string {
+    const token = randomBytes(32).toString('hex');
+    this.userRepository.createSession(hashSessionToken(token), id, Date.now() + lifetimeMs);
+    return token;
+  }
+
+  getSessionUserId(cookie?: string): string | null {
+    const tokenHash = readSessionHash(cookie);
+    return tokenHash ? this.userRepository.findSessionUserId(tokenHash) : null;
+  }
+
+  endSession(cookie?: string): void {
+    const tokenHash = readSessionHash(cookie);
+    if (tokenHash) this.userRepository.deleteSession(tokenHash);
   }
 
   getUser(id: string): UserPublicProfile {

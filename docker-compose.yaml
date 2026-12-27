@@ -1,22 +1,17 @@
 services:
   katago:
-    image: ghcr.io/goban-app/katago-server:latest
+    image: ghcr.io/stubbi/katago-server:1.8.1-cpu
     environment:
       RUST_LOG: info
     expose:
       - "2718"
     ports:
-      - "2718:2718"
+      - "127.0.0.1:2718:2718"
     healthcheck:
-      test:
-        - CMD
-        - curl
-        - -f
-        - http://127.0.0.1:2718/api/v1/health
       interval: 10s
       timeout: 5s
       retries: 6
-      start_period: 15s
+      start_period: 180s
     restart: unless-stopped
 
   backend:
@@ -35,6 +30,7 @@ services:
     depends_on:
       katago:
         condition: service_healthy
+        required: false
     healthcheck:
       test:
         - CMD-SHELL

@@ -1,5 +1,4 @@
-import { IsIn, IsNotEmpty, IsOptional, IsString, Length, Matches } from 'class-validator';
-import type { UserRole } from '../database/database.types.js';
+import { IsNotEmpty, IsString, Length, Matches } from 'class-validator';
 
 export class CreateUserDto {
   @IsString()
@@ -14,8 +13,4 @@ export class CreateUserDto {
   @IsNotEmpty()
   @Length(6, 128)
   password!: string;
-
-  @IsOptional()
-  @IsIn(['USER', 'ADMIN'])
-  role?: UserRole;
 }

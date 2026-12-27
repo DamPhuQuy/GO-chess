@@ -34,8 +34,4 @@ export class CreateGameDto {
   @IsOptional()
   @IsIn(['BOT', 'HUMAN'])
   opponentType?: OpponentType;
-
-  @IsOptional()
-  @IsString()
-  creatorId?: string;
 }

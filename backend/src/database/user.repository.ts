@@ -48,6 +48,24 @@ export class UserRepository {
     return row ?? null;
   }
 
+  createSession(tokenHash: string, userId: string, expiresAtMs: number): void {
+    const db = this.databaseService.db;
+    db.prepare('DELETE FROM sessions WHERE expires_at <= ?').run(Date.now());
+    db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)')
+      .run(tokenHash, userId, expiresAtMs);
+  }
+
+  findSessionUserId(tokenHash: string): string | null {
+    const session = this.databaseService.db
+      .prepare('SELECT user_id FROM sessions WHERE token_hash = ? AND expires_at > ?')
+      .get(tokenHash, Date.now());
+    return typeof session?.user_id === 'string' ? session.user_id : null;
+  }
+
+  deleteSession(tokenHash: string): void {
+    this.databaseService.db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash);
+  }
+
   findWithGames(id: string): { user: UserRecord; games: GameRecord[] } | null {
     const user = this.findById(id);
     if (!user) {
@@ -55,8 +73,12 @@ export class UserRepository {
     }
 
     const games = this.databaseService.db
-      .prepare('SELECT * FROM games WHERE creator_id = ? ORDER BY created_at DESC')
-      .all(id) as unknown as GameRecord[];
+      .prepare(`
+        SELECT * FROM games
+        WHERE (creator_id = ? OR white_player_id = ?) AND status != 'CANCELLED'
+        ORDER BY updated_at DESC
+      `)
+      .all(id, id) as unknown as GameRecord[];
 
     return { user, games };
   }

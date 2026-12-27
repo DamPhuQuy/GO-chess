@@ -2,6 +2,7 @@ import {
   GoGame,
   Stone,
   gtpCoordToPosition,
+  positionToGtpCoord,
   type GameMove,
   type MovePreview,
   type Position,
@@ -9,28 +10,6 @@ import {
 
 const computerPassThreshold = 10;
 const defaultKataGoTimeoutMs = 12000;
-
-interface KataGoMoveCandidate {
-  moveCoord: string;
-  visits: number;
-  winrate: number;
-  scoreLead: number;
-  prior: number;
-  order: number;
-  pv?: string[];
-}
-
-interface KataGoAnalysisPayload {
-  id?: string;
-  turnNumber?: number;
-  moveInfos?: KataGoMoveCandidate[];
-  rootInfo?: {
-    winrate: number;
-    scoreLead: number;
-    visits: number;
-    currentPlayer: string;
-  };
-}
 
 export class ComputerPlayer {
   private readonly katagoServerUrl: string;
@@ -40,26 +19,21 @@ export class ComputerPlayer {
       customKataGoUrl || process.env.KATAGO_API_URL || 'http://127.0.0.1:2718';
   }
 
-  async chooseMove(game: GoGame): Promise<GameMove> {
-    const color = Stone.White;
-
+  async chooseMove(game: GoGame): Promise<{ move: GameMove; engine: 'katago' | 'fallback' }> {
     try {
-      const selectedMove = await this.queryKataGoEngine(game, color);
-      if (selectedMove) {
-        return selectedMove;
-      }
+      const move = await this.queryKataGoEngine(game, Stone.White);
+      return { move, engine: 'katago' };
     } catch (engineError) {
-      const errorMessage =
-        engineError instanceof Error ? engineError.message : String(engineError);
-      console.warn(
-        `[ComputerPlayer] KataGo service unavailable (${errorMessage}); using local fallback heuristic.`,
-      );
+      let reason = 'Unknown error';
+      if (engineError instanceof Error) {
+        reason = engineError.constructor === Error ? engineError.message : engineError.name;
+      }
+      console.warn(`[ComputerPlayer] KataGo request failed (${reason}). Using local fallback.`);
+      return { move: this.chooseFallbackMove(game, Stone.White), engine: 'fallback' };
     }
-
-    return this.chooseFallbackMove(game, color);
   }
 
-  private async queryKataGoEngine(game: GoGame, color: Stone): Promise<GameMove | null> {
+  private async queryKataGoEngine(game: GoGame, color: Stone): Promise<GameMove> {
     const formattedMoves = game.getFormattedMoveHistory();
     const boardSize = game.getSize();
     const visits = game.getVisits();
@@ -71,73 +45,47 @@ export class ComputerPlayer {
       rules: 'chinese',
       komi: 7.5,
       maxVisits: visits,
+      // Leave time to return a move before the HTTP deadline on slower CPUs.
+      overrideSettings: { maxTime: 10 },
     };
 
-    const abortController = new AbortController();
-    const timeoutHandle = setTimeout(
-      () => abortController.abort(),
-      defaultKataGoTimeoutMs,
-    );
-
-    let httpResponse: Response;
-    try {
-      httpResponse = await fetch(`${this.katagoServerUrl}/api/v1/analysis`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Accept: 'application/json',
-        },
-        body: JSON.stringify(requestBody),
-        signal: abortController.signal,
-      });
-    } finally {
-      clearTimeout(timeoutHandle);
-    }
+    const httpResponse = await fetch(`${this.katagoServerUrl}/api/v1/analysis`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(requestBody),
+      signal: AbortSignal.timeout(defaultKataGoTimeoutMs),
+    });
 
     if (!httpResponse.ok) {
+      await httpResponse.body?.cancel();
       throw new Error(`server responded with HTTP ${httpResponse.status}`);
     }
 
-    const analysisData = (await httpResponse.json()) as KataGoAnalysisPayload;
-    const candidates = analysisData.moveInfos;
-    if (!candidates || candidates.length === 0) {
-      return { kind: 'pass' };
+    const analysis = (await httpResponse.json()) as { moveInfos?: unknown };
+    const candidates = analysis?.moveInfos;
+    if (!Array.isArray(candidates) || candidates.length === 0) {
+      throw new Error('KataGo returned no candidates');
     }
 
-    // For beginner level, introduce natural human variation by sampling among top candidates
-    let chosenCandidate = candidates[0];
     if (game.getDifficulty() === 'beginner' && candidates.length > 1) {
-      const topSlice = candidates.slice(0, Math.min(3, candidates.length));
-      const randomIndex = Math.floor(Math.random() * topSlice.length);
-      chosenCandidate = topSlice[randomIndex];
+      const randomIndex = Math.floor(Math.random() * Math.min(3, candidates.length));
+      const [sampledMove] = candidates.splice(randomIndex, 1);
+      candidates.unshift(sampledMove);
     }
 
-    const rawCoordinate = chosenCandidate.moveCoord?.trim();
-    if (!rawCoordinate || rawCoordinate.toLowerCase() === 'pass') {
-      return { kind: 'pass' };
-    }
-    if (rawCoordinate.toLowerCase() === 'resign') {
-      return { kind: 'resign' };
-    }
-
-    const targetPosition = gtpCoordToPosition(rawCoordinate, boardSize);
-    if (targetPosition && this.isLegalMove(game, color, targetPosition)) {
-      return { kind: 'move', position: targetPosition };
-    }
-
-    // If the top sampled candidate was not legal, attempt other candidates in descending order
     for (const candidate of candidates) {
-      const candidateCoord = candidate.moveCoord?.trim();
-      if (!candidateCoord || candidateCoord.toLowerCase() === 'pass') {
-        return { kind: 'pass' };
-      }
-      const candidatePosition = gtpCoordToPosition(candidateCoord, boardSize);
-      if (candidatePosition && this.isLegalMove(game, color, candidatePosition)) {
-        return { kind: 'move', position: candidatePosition };
+      if (typeof candidate?.moveCoord !== 'string') continue;
+      const coordinate = candidate.moveCoord.trim().toUpperCase();
+      if (coordinate === 'PASS') return { kind: 'pass' };
+      if (coordinate === 'RESIGN') return { kind: 'resign' };
+
+      const position = gtpCoordToPosition(coordinate, boardSize);
+      if (!position || positionToGtpCoord(position, boardSize) !== coordinate) continue;
+      if (this.isLegalMove(game, color, position)) {
+        return { kind: 'move', position };
       }
     }
-
-    return { kind: 'pass' };
+    throw new Error('KataGo returned no legal move');
   }
 
   private isLegalMove(game: GoGame, color: Stone, position: Position): boolean {

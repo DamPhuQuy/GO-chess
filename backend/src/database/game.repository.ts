@@ -11,11 +11,11 @@ export class GameRepository {
       .prepare(`
         INSERT INTO games (
           id, invite_code, name, password_game_hash, game_mode,
-          board_size, difficulty, status, opponent_type,
+          board_size, difficulty, custom_visits, status, opponent_type,
           creator_id, black_player_id, white_player_id,
           moves_json, created_at, updated_at
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `)
       .run(
         game.id,
@@ -25,6 +25,7 @@ export class GameRepository {
         game.game_mode,
         game.board_size,
         game.difficulty,
+        game.custom_visits,
         game.status,
         game.opponent_type,
         game.creator_id,
@@ -56,26 +57,30 @@ export class GameRepository {
       .all(creatorId) as unknown as GameRecord[];
   }
 
-  updateMovesAndStatus(id: string, movesJson: string, status: GameStatus): void {
+  updateMovesAndStatus(id: string, movesJson: string, status: GameStatus, botEngine: GameRecord['bot_engine']): void {
     const now = Date.now();
     this.databaseService.db
       .prepare(`
         UPDATE games
-        SET moves_json = ?, status = ?, updated_at = ?
+        SET moves_json = ?, status = ?, bot_engine = ?, updated_at = ?
         WHERE id = ?
       `)
-      .run(movesJson, status, now, id);
+      .run(movesJson, status, botEngine, now, id);
   }
 
-  joinGame(id: string, whitePlayerId: string | null): void {
-    const now = Date.now();
-    this.databaseService.db
-      .prepare(`
-        UPDATE games
-        SET white_player_id = ?, updated_at = ?
-        WHERE id = ?
-      `)
-      .run(whitePlayerId, now, id);
+  joinGame(id: string, whitePlayerId: string): boolean {
+    return this.databaseService.db.prepare(`
+      UPDATE games SET white_player_id = ?, updated_at = ?
+      WHERE id = ? AND status = 'ACTIVE' AND white_player_id IS NULL
+    `).run(whitePlayerId, Date.now(), id).changes === 1;
+  }
+
+  cancelWaitingRoom(id: string, creatorId: string): boolean {
+    return this.databaseService.db.prepare(`
+      UPDATE games SET status = 'CANCELLED', updated_at = ?
+      WHERE id = ? AND creator_id = ? AND opponent_type = 'HUMAN'
+        AND status = 'ACTIVE' AND white_player_id IS NULL
+    `).run(Date.now(), id, creatorId).changes === 1;
   }
 
   listPublicActive(): GameRecord[] {

@@ -68,6 +68,7 @@ export interface GameResult {
 }
 
 export interface GameMetadata {
+  botEngine?: 'katago' | 'fallback';
   name?: string;
   inviteCode?: string;
   gameMode?: 'PUBLIC' | 'PRIVATE';
@@ -77,15 +78,8 @@ export interface GameMetadata {
   whitePlayerId?: string | null;
 }
 
-export interface GameSnapshot {
+export interface GameSnapshot extends GameMetadata {
   id: string;
-  name?: string;
-  inviteCode?: string;
-  gameMode?: 'PUBLIC' | 'PRIVATE';
-  opponentType?: 'BOT' | 'HUMAN';
-  creatorId?: string | null;
-  blackPlayerId?: string | null;
-  whitePlayerId?: string | null;
   size: number;
   board: string[][];
   toMove: string;

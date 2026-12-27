@@ -1,16 +1,17 @@
 import {
   BadRequestException,
+  ForbiddenException,
   Injectable,
   InternalServerErrorException,
   Logger,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { generateInviteCode } from '../common/invite-code.js';
 import { hashPassword, verifyPassword } from '../common/security.js';
 import { generateUuidV7 } from '../common/uuidv7.js';
 import type { GameMode, GameRecord, OpponentType } from '../database/database.types.js';
 import { GameRepository } from '../database/game.repository.js';
-import { UserRepository } from '../database/user.repository.js';
 import { ComputerPlayer } from './computer-player.js';
 import type { CreateGameDto } from './create-game.dto.js';
 import { GameActionDto } from './game-action.dto.js';
@@ -30,34 +31,23 @@ export class GameService {
   private readonly gamesById = new Map<string, GoGame>();
   private readonly computerPlayer = new ComputerPlayer();
 
-  constructor(
-    private readonly gameRepository: GameRepository,
-    private readonly userRepository: UserRepository,
-  ) {}
+  constructor(private readonly gameRepository: GameRepository) {}
 
-  createGame(dto: CreateGameDto): GameSnapshot {
+  createGame(dto: CreateGameDto, creatorId: string | null): GameSnapshot {
     const gameId = generateUuidV7();
     const boardSize = dto.boardSize ?? 19;
     const difficulty: DifficultyLevel = dto.difficulty ?? 'medium';
     const opponentType: OpponentType = dto.opponentType ?? 'BOT';
     const gameMode: GameMode = dto.gameMode ?? 'PUBLIC';
 
-    // Verify creator existence if specified (null for guest/anonymous play)
-    let creatorId: string | null = null;
-    if (dto.creatorId) {
-      const existingUser = this.userRepository.findById(dto.creatorId);
-      if (existingUser) {
-        creatorId = existingUser.id;
-      } else {
-        throw new NotFoundException(`Creator user with id '${dto.creatorId}' does not exist`);
-      }
+    if (opponentType === 'HUMAN' && !creatorId) {
+      throw new UnauthorizedException('Hãy đăng nhập để tạo phòng.');
     }
 
-    // Password requirement check for PRIVATE games
     let passwordGameHash: string | null = null;
     if (gameMode === 'PRIVATE') {
       if (!dto.password || dto.password.trim().length === 0) {
-        throw new BadRequestException('A password is required for PRIVATE games');
+        throw new BadRequestException('Hãy đặt mật khẩu cho phòng riêng.');
       }
       passwordGameHash = hashPassword(dto.password);
     }
@@ -89,7 +79,7 @@ export class GameService {
       opponentType,
       creatorId,
       blackPlayerId: creatorId,
-      whitePlayerId: opponentType === 'BOT' ? null : null,
+      whitePlayerId: null,
     });
 
     const now = Date.now();
@@ -101,6 +91,8 @@ export class GameService {
       game_mode: gameMode,
       board_size: game.getSize(),
       difficulty: opponentType === 'BOT' ? difficulty : null,
+      custom_visits: difficulty === 'custom' ? game.getVisits() : null,
+      bot_engine: null,
       status: 'ACTIVE',
       opponent_type: opponentType,
       creator_id: creatorId,
@@ -117,96 +109,82 @@ export class GameService {
     return game.getSnapshot();
   }
 
-  getGame(gameId: string): GameSnapshot {
-    const game = this.findGame(gameId);
-    return game.getSnapshot();
+  getGame(gameId: string, playerId: string | null): GameSnapshot {
+    return this.findGame(gameId, playerId).getSnapshot();
   }
 
-  getGameByInviteCode(inviteCode: string): GameSnapshot {
+  getGameByInviteCode(inviteCode: string, playerId: string | null): GameSnapshot {
     const record = this.gameRepository.findByInviteCode(inviteCode);
-    if (!record) {
-      throw new NotFoundException(`Game not found with invite code '${inviteCode}'`);
+    if (!record || record.opponent_type !== 'HUMAN') {
+      throw new NotFoundException('Không tìm thấy phòng.');
     }
-    const game = this.findGame(record.id);
-    return game.getSnapshot();
+    return this.getGame(record.id, playerId);
   }
 
-  joinGame(dto: JoinGameDto): GameSnapshot {
+  cancelRoom(gameId: string, playerId: string | null): void {
+    if (!playerId) throw new UnauthorizedException('Hãy đăng nhập để hủy phòng.');
+    const record = this.gameRepository.findById(gameId);
+    if (!record || record.status === 'CANCELLED') throw new NotFoundException('Không tìm thấy phòng.');
+    if (record.creator_id !== playerId) throw new ForbiddenException('Chỉ chủ phòng mới được hủy.');
+    if (!this.gameRepository.cancelWaitingRoom(gameId, playerId)) {
+      throw new BadRequestException('Chỉ có thể hủy phòng đang chờ đối thủ.');
+    }
+    this.gamesById.delete(gameId);
+  }
+
+  joinGame(dto: JoinGameDto, playerId: string | null): GameSnapshot {
+    if (!playerId) throw new UnauthorizedException('Hãy đăng nhập để vào phòng.');
     const record = this.gameRepository.findByInviteCode(dto.inviteCode);
-    if (!record) {
-      throw new NotFoundException(`Game with invite code '${dto.inviteCode}' was not found`);
+    if (!record || record.status !== 'ACTIVE' || record.opponent_type !== 'HUMAN') {
+      throw new NotFoundException('Không tìm thấy phòng đang mở.');
     }
-
-    if (record.status === 'FINISHED') {
-      throw new BadRequestException('This game has already finished');
-    }
-
-    if (record.opponent_type === 'BOT') {
-      throw new BadRequestException('Cannot join a single-player game versus bot');
-    }
-
-    if (record.white_player_id != null) {
-      throw new BadRequestException('Game room is already full (2 players are joined)');
+    if (!record.black_player_id || record.black_player_id === playerId || record.white_player_id) {
+      throw new BadRequestException('Cần hai người chơi khác nhau và phòng còn chỗ trống.');
     }
 
     if (record.game_mode === 'PRIVATE') {
       if (!dto.password || !record.password_game_hash) {
-        throw new BadRequestException('Password is required to enter this private game');
+        throw new BadRequestException('Vui lòng nhập mật khẩu phòng.');
       }
       if (!verifyPassword(dto.password, record.password_game_hash)) {
-        throw new BadRequestException('Incorrect game password');
+        throw new BadRequestException('Mật khẩu phòng không đúng.');
       }
     }
 
-    let joiningPlayerId: string | null = null;
-    if (dto.playerId) {
-      const user = this.userRepository.findById(dto.playerId);
-      if (user) {
-        joiningPlayerId = user.id;
-      } else {
-        throw new NotFoundException(`User with id '${dto.playerId}' does not exist`);
-      }
+    if (!this.gameRepository.joinGame(record.id, playerId)) {
+      throw new BadRequestException('Phòng không còn trống.');
     }
-
-    this.gameRepository.joinGame(record.id, joiningPlayerId);
-
-    const game = this.findGame(record.id);
-    game.setMetadata({ whitePlayerId: joiningPlayerId });
-
-    return game.getSnapshot();
+    this.gamesById.get(record.id)?.setMetadata({ whitePlayerId: playerId });
+    return this.getGame(record.id, playerId);
   }
 
   async playAction(
     gameId: string,
     submittedAction: GameActionDto,
-    actingPlayerId?: string,
+    actingPlayerId: string | null,
   ): Promise<GameSnapshot> {
-    const game = this.findGame(gameId);
-    const record = this.gameRepository.findById(gameId);
+    const game = this.findGame(gameId, actingPlayerId);
+    const players = game.getMetadata();
     const move = this.toGameMove(submittedAction);
 
-    if (record?.opponent_type === 'HUMAN') {
-      if (!record.white_player_id) {
-        throw new BadRequestException('Waiting for second player to join before moves can be played');
+    if (players?.opponentType === 'HUMAN') {
+      if (!players.whitePlayerId) {
+        throw new BadRequestException('Hãy chờ đối thủ vào phòng.');
       }
-
-      const currentTurn = game.getSnapshot().toMove;
-      const expectedPlayerId =
-        currentTurn === 'black' ? record.black_player_id : record.white_player_id;
-
-      if (actingPlayerId && expectedPlayerId && actingPlayerId !== expectedPlayerId) {
-        throw new BadRequestException(`It is ${currentTurn}'s turn`);
+      const isBlackTurn = game.getSnapshot().toMove === 'black';
+      const expectedPlayerId = isBlackTurn ? players.blackPlayerId : players.whitePlayerId;
+      if (actingPlayerId !== expectedPlayerId) {
+        throw new ForbiddenException('Chưa đến lượt bạn.');
       }
-
-      const stoneColor = currentTurn === 'black' ? Stone.Black : Stone.White;
-      this.playMove(game, stoneColor, move);
+      this.playMove(game, isBlackTurn ? Stone.Black : Stone.White, move);
     } else {
       // Versus BOT: human plays Black, then bot plays White
       this.playMove(game, Stone.Black, move);
       if (game.getStatus() === 'active') {
-        const computerMove = await this.computerPlayer.chooseMove(game);
+        const reply = await this.computerPlayer.chooseMove(game);
         try {
-          game.play(Stone.White, computerMove);
+          game.play(Stone.White, reply.move);
+          game.setMetadata({ botEngine: reply.engine });
         } catch (error) {
           if (error instanceof GameRuleError) {
             throw new InternalServerErrorException('computer could not make a legal move');
@@ -222,26 +200,31 @@ export class GameService {
       gameId,
       JSON.stringify(game.getMoveHistory()),
       status,
+      game.getMetadata()?.botEngine ?? null,
     );
 
     return game.getSnapshot();
   }
 
-  private findGame(gameId: string): GoGame {
-    const cachedGame = this.gamesById.get(gameId);
-    if (cachedGame) {
-      return cachedGame;
-    }
-
+  private findGame(gameId: string, playerId: string | null): GoGame {
     const record = this.gameRepository.findById(gameId);
-    if (!record) {
-      throw new NotFoundException('game not found');
+    if (!record || record.status === 'CANCELLED') {
+      throw new NotFoundException('Không tìm thấy ván cờ.');
     }
+    if (record.opponent_type === 'HUMAN' || record.creator_id) {
+      if (!playerId) throw new UnauthorizedException('Hãy đăng nhập để tiếp tục ván.');
+      if (playerId !== record.black_player_id && playerId !== record.white_player_id) {
+        throw new ForbiddenException('Bạn không tham gia ván này.');
+      }
+    }
+    const cachedGame = this.gamesById.get(gameId);
+    if (cachedGame) return cachedGame;
 
     const difficulty = (record.difficulty as DifficultyLevel) || 'medium';
-    const game = new GoGame(record.id, record.board_size, difficulty);
+    const game = new GoGame(record.id, record.board_size, difficulty, record.custom_visits ?? undefined);
 
     game.setMetadata({
+      botEngine: record.bot_engine ?? undefined,
       name: record.name,
       inviteCode: record.invite_code,
       gameMode: record.game_mode,
@@ -262,6 +245,7 @@ export class GameService {
         }
       } catch (error) {
         this.logger.error(`Could not replay history for game ${gameId}`, error);
+        throw new InternalServerErrorException('Không thể khôi phục ván cờ.');
       }
     }
 

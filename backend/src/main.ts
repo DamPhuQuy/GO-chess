@@ -26,13 +26,18 @@ if (typeof process.loadEnvFile === 'function') {
 async function bootstrap(): Promise<void> {
   const application = await NestFactory.create(AppModule, { bodyParser: false });
 
-  application.use((_request: Request, response: Response, next: NextFunction) => {
+  application.use((request: Request, response: Response, next: NextFunction) => {
+    response.setHeader('Cache-Control', 'no-store');
     response.setHeader('X-Content-Type-Options', 'nosniff');
     response.setHeader('Referrer-Policy', 'same-origin');
     response.setHeader(
       'Content-Security-Policy',
       "default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'",
     );
+    if (request.method === 'POST' && !request.is('application/json')) {
+      response.status(415).json({ error: 'Expected application/json' });
+      return;
+    }
     next();
   });
 
@@ -60,7 +65,7 @@ async function bootstrap(): Promise<void> {
   const host = process.env.HOST ?? '127.0.0.1';
   const port = process.env.PORT ?? '8080';
   await application.listen(port, host);
-  console.log(`NestJS backend listening at http://${host}:${port}`);
+  console.log(`NestJS backend listening at ${await application.getUrl()}`);
 }
 
 void bootstrap();

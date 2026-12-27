@@ -1,6 +1,6 @@
 export type UserRole = 'USER' | 'ADMIN';
 export type GameMode = 'PUBLIC' | 'PRIVATE';
-export type GameStatus = 'ACTIVE' | 'FINISHED';
+export type GameStatus = 'ACTIVE' | 'FINISHED' | 'CANCELLED';
 export type OpponentType = 'BOT' | 'HUMAN';
 
 export interface UserRecord {
@@ -20,6 +20,8 @@ export interface GameRecord {
   game_mode: GameMode;
   board_size: number;
   difficulty: string | null;
+  custom_visits: number | null;
+  bot_engine: 'katago' | 'fallback' | null;
   status: GameStatus;
   opponent_type: OpponentType;
   creator_id: string | null;

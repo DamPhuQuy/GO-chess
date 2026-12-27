@@ -68,6 +68,12 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
         updated_at INTEGER NOT NULL
       );
 
+      CREATE TABLE IF NOT EXISTS sessions (
+        token_hash TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        expires_at INTEGER NOT NULL
+      );
+
       CREATE TABLE IF NOT EXISTS games (
         id TEXT PRIMARY KEY,
         invite_code TEXT NOT NULL UNIQUE,
@@ -94,5 +100,13 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
       CREATE INDEX IF NOT EXISTS idx_games_creator_id ON games(creator_id);
       CREATE INDEX IF NOT EXISTS idx_games_status ON games(status);
     `);
+
+    const columns = this.database.prepare('PRAGMA table_info(games)').all();
+    if (!columns.some(column => column.name === 'custom_visits')) {
+      this.database.exec('ALTER TABLE games ADD COLUMN custom_visits INTEGER');
+    }
+    if (!columns.some(column => column.name === 'bot_engine')) {
+      this.database.exec('ALTER TABLE games ADD COLUMN bot_engine TEXT');
+    }
   }
 }
