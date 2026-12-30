@@ -33,10 +33,7 @@ function LanguageSwitch() {
 function AppRoutes() {
   const [location] = useLocation();
   const { language, t } = useLanguage();
-  const { gameState, playerProfile, logout, isRequestPending, isRestoring } = useGameSession();
-  const playerColor = gameState?.opponentType === "HUMAN" && playerProfile
-    ? gameState.blackPlayerId === playerProfile.id ? "black" : gameState.whitePlayerId === playerProfile.id ? "white" : null
-    : gameState ? "black" : null;
+  const { playerColor, playerProfile, logout, isRequestPending, isRestoring } = useGameSession();
 
   useLayoutEffect(() => {
     document.documentElement.lang = language;

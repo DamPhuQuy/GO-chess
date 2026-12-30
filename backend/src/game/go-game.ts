@@ -239,8 +239,10 @@ export class GoGame {
     if (this.status !== 'active') {
       throw new GameRuleError('The game is over.');
     }
-    if (color !== this.toMove) {
-      throw new GameRuleError("it is not this color's turn");
+    const canResignWhileWaiting = move.kind === 'resign' && this.metadata?.opponentType === 'HUMAN'
+      && this.metadata.whitePlayerId && (color === Stone.Black || color === Stone.White);
+    if (color !== this.toMove && !canResignWhileWaiting) {
+      throw new GameRuleError('Wait for your turn.');
     }
 
     switch (move.kind) {

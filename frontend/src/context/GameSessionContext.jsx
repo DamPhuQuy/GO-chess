@@ -1,20 +1,19 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useLanguage } from "./LanguageContext.jsx";
 
 const GameSessionContext = createContext(null);
 const STORAGE_KEY = "go-game-session-id";
 const VALID_STONES = new Set(["empty", "black", "white"]);
 
-function canHumanMove(gameState, playerProfile) {
-  if (gameState?.status !== "active") return false;
-  if (gameState.opponentType !== "HUMAN") return gameState.toMove === gameState.humanColor;
-  if (!playerProfile || !gameState.whitePlayerId) return false;
-
-  const playerColor = gameState.blackPlayerId === playerProfile.id
+function getPlayerColor(gameState, playerProfile) {
+  if (!gameState) return null;
+  if (gameState.opponentType !== "HUMAN") return gameState.humanColor;
+  if (!playerProfile) return null;
+  return gameState.blackPlayerId === playerProfile.id
     ? "black"
     : gameState.whitePlayerId === playerProfile.id
       ? "white"
       : null;
-  return playerColor === gameState.toMove;
 }
 
 function isGameSnapshot(snapshot) {
@@ -31,6 +30,8 @@ function isGameSnapshot(snapshot) {
       ))
       && ["black", "white"].includes(snapshot.toMove)
       && ["active", "finished"].includes(snapshot.status)
+      && Number.isInteger(snapshot.moveNumber) && snapshot.moveNumber >= 0
+      && Number.isInteger(snapshot.consecutivePasses)
       && Number.isInteger(snapshot.captures?.black)
       && Number.isInteger(snapshot.captures?.white),
   );
@@ -48,6 +49,8 @@ async function requestJSON(url, options = {}) {
   const response = await fetch(url, {
     ...options,
     headers: { Accept: "application/json", ...options.headers },
+  }).catch(() => {
+    throw new Error("Could not reach the server. Check your connection and try again.");
   });
   if (response.status === 204) return null;
 
@@ -55,22 +58,36 @@ async function requestJSON(url, options = {}) {
   try {
     payload = await response.json();
   } catch {
-    throw new Error("Máy chủ trả về phản hồi không hợp lệ.");
+    throw new Error("The server sent an invalid response.");
   }
   if (!response.ok) {
-    const error = new Error(payload?.error || "Không thể thực hiện thao tác.");
+    const error = new Error(payload?.error || "Could not complete this action. Please try again.");
     error.status = response.status;
     throw error;
   }
   return payload;
 }
 
-async function requestGameSnapshot(url, options) {
-  const snapshot = await requestJSON(url, options);
+function gamePath(id) {
+  return `/api/games/${encodeURIComponent(id)}`;
+}
+
+function gameRequest(profile, options = {}) {
+  return { ...options, headers: { ...options.headers, "X-Expected-User": profile?.id ?? "guest" } };
+}
+
+async function requestGameSnapshot(url, profile, options) {
+  const snapshot = await requestJSON(url, gameRequest(profile, options));
   if (!isGameSnapshot(snapshot)) {
-    throw new Error("Máy chủ trả về trạng thái ván cờ không hợp lệ.");
+    throw new Error("The server returned an invalid game state.");
   }
   return snapshot;
+}
+
+async function getCurrentPlayer(signal) {
+  const { user } = await requestJSON("/api/users/me", { signal });
+  if (user !== null && !isPlayerProfile(user)) throw new Error("Invalid player profile.");
+  return user;
 }
 
 function isPlayerProfile(profile) {
@@ -103,24 +120,88 @@ function removeStoredGameID() {
 }
 
 export function GameSessionProvider({ children }) {
+  const { t } = useLanguage();
+  const [boardSize, setBoardSize] = useState(9);
+  const [difficulty, setDifficulty] = useState("medium");
+  const [customVisits, setCustomVisits] = useState("100");
   const [gameState, setGameState] = useState(null);
+  const [pausedGuest, setPausedGuest] = useState(null);
   const [playerProfile, setPlayerProfile] = useState(null);
   const [gameHistory, setGameHistory] = useState(null);
   const [isRestoring, setIsRestoring] = useState(true);
   const [isRequestPending, setIsRequestPending] = useState(false);
-  const [isComputerThinking, setIsComputerThinking] = useState(false);
+  const [pendingAction, setPendingAction] = useState(null);
   const [notice, setNotice] = useState(null);
-  const [canRetryRestore, setCanRetryRestore] = useState(false);
+  const [restoreRetry, setRestoreRetry] = useState(null);
+  const [isOutOfSync, setIsOutOfSync] = useState(false);
   const [restoreAttempt, setRestoreAttempt] = useState(0);
   const requestInFlight = useRef(false);
+  const sessionChannel = useRef(null);
+  const shouldRefreshAfterRequest = useRef(false);
+  const interruptedGameID = useRef(null);
+  const playerColor = getPlayerColor(gameState, playerProfile);
+  const isSeated = Boolean(playerColor && gameState.status === "active"
+    && (gameState.opponentType !== "HUMAN" || gameState.whitePlayerId));
+  const isHumanTurn = isSeated && playerColor === gameState.toMove;
+  const canResign = isSeated && (gameState.opponentType === "HUMAN" || isHumanTurn);
 
-  const returnToSetup = useCallback(() => {
-    removeStoredGameID();
+  const refreshSession = useCallback(() => {
+    if (requestInFlight.current) {
+      shouldRefreshAfterRequest.current = true;
+      return;
+    }
+    setIsRestoring(true);
+    setPlayerProfile(null);
+    setGameHistory(null);
+    setGameState(null);
+    setIsOutOfSync(false);
+    setRestoreAttempt(attempt => attempt + 1);
+  }, []);
+
+  useEffect(() => {
+    if (!window.BroadcastChannel) return;
+    const channel = new BroadcastChannel("go-session");
+    sessionChannel.current = channel;
+    channel.onmessage = refreshSession;
+    return () => channel.close();
+  }, [refreshSession]);
+
+  useEffect(() => {
+    if (isRestoring) return;
+    const controller = new AbortController();
+    async function checkAccount() {
+      if (document.hidden) return;
+      try {
+        const current = await getCurrentPlayer(controller.signal);
+        if (!controller.signal.aborted && current?.id !== playerProfile?.id) refreshSession();
+      } catch {
+        if (!controller.signal.aborted && gameState?.status === "active") setIsOutOfSync(true);
+      }
+    }
+    window.addEventListener("focus", checkAccount);
+    document.addEventListener("visibilitychange", checkAccount);
+    return () => {
+      controller.abort();
+      window.removeEventListener("focus", checkAccount);
+      document.removeEventListener("visibilitychange", checkAccount);
+    };
+  }, [playerProfile?.id, gameState?.status, isRestoring, refreshSession]);
+
+  const returnToSetup = useCallback((guest = null) => {
+    if (!guest) removeStoredGameID();
+    interruptedGameID.current = null;
+    setPausedGuest(guest);
     setGameState(null);
     setGameHistory(null);
-    setCanRetryRestore(false);
+    setRestoreRetry(null);
+    setIsOutOfSync(false);
     setNotice(null);
   }, []);
+
+  function leaveGame() {
+    const { id, creatorId, status, size, moveNumber } = gameState;
+    returnToSetup(!creatorId && status === "active" ? { id, size, moveNumber } : null);
+  }
 
   const handleAccessError = useCallback((error) => {
     if (![401, 403, 404].includes(error.status)) return false;
@@ -129,8 +210,8 @@ export function GameSessionProvider({ children }) {
     setNotice({
       type: "error",
       message: error.status === 401
-        ? "Phiên đã hết hạn. Hãy đăng nhập lại để tiếp tục."
-        : "Ván cờ không còn hoặc bạn không có quyền truy cập.",
+        ? "Your session expired. Sign in again to continue."
+        : "This game is no longer available or you do not have access to it.",
     });
     return true;
   }, [returnToSetup]);
@@ -138,25 +219,34 @@ export function GameSessionProvider({ children }) {
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
-    const storedGameID = readStoredGameID();
+    const storedGameID = pausedGuest ? null : readStoredGameID() ?? interruptedGameID.current;
     setIsRestoring(true);
-    setCanRetryRestore(false);
+    setRestoreRetry(null);
 
     async function restoreSession() {
       try {
-        const { user } = await requestJSON("/api/users/me", { signal });
+        const user = await getCurrentPlayer(signal);
         if (signal.aborted) return;
-        if (user !== null && !isPlayerProfile(user)) throw new Error("Hồ sơ người chơi không hợp lệ.");
         setPlayerProfile(user);
+        let color = null;
         if (storedGameID) {
-          const snapshot = await requestGameSnapshot(`/api/games/${encodeURIComponent(storedGameID)}`, { signal });
-          if (!signal.aborted) setGameState(snapshot);
+          const snapshot = await requestGameSnapshot(gamePath(storedGameID), user, { signal });
+          if (signal.aborted) return;
+          setGameState(snapshot);
+          color = getPlayerColor(snapshot, user);
+          interruptedGameID.current = null;
+          storeGameID(snapshot.id);
         }
-        if (!signal.aborted) setNotice(null);
+        setNotice(restoreAttempt && user ? { type: "status", username: user.username, color } : null);
       } catch (error) {
-        if (signal.aborted || handleAccessError(error)) return;
-        setCanRetryRestore(true);
-        setNotice({ type: "error", message: `Chưa khôi phục được phiên chơi. ${error.message}` });
+        if (signal.aborted) return;
+        if (handleAccessError(error)) {
+          // A second tab can sign out and back in as the other player between polls.
+          if (error.status === 401) interruptedGameID.current = storedGameID;
+          return;
+        }
+        setRestoreRetry(storedGameID ? "game" : "profile");
+        setNotice({ type: "error", message: error.message, isGameRestore: Boolean(storedGameID) });
       } finally {
         if (!signal.aborted) setIsRestoring(false);
       }
@@ -166,7 +256,7 @@ export function GameSessionProvider({ children }) {
     return () => controller.abort();
   }, [restoreAttempt, handleAccessError]);
 
-  async function runRequest(operation) {
+  async function runRequest(operation, target) {
     if (requestInFlight.current || isRestoring) return;
     requestInFlight.current = true;
     setIsRequestPending(true);
@@ -175,12 +265,20 @@ export function GameSessionProvider({ children }) {
       await operation();
       return true;
     } catch (error) {
+      if (error.status === 409 && gameState) {
+        shouldRefreshAfterRequest.current = true;
+        return;
+      }
       if ((gameState || (playerProfile && error.status === 401)) && handleAccessError(error)) return;
-      setNotice({ type: "error", message: error.message });
+      setNotice({ type: "error", message: error.message, target });
     } finally {
       requestInFlight.current = false;
       setIsRequestPending(false);
-      setIsComputerThinking(false);
+      setPendingAction(null);
+      if (shouldRefreshAfterRequest.current) {
+        shouldRefreshAfterRequest.current = false;
+        refreshSession();
+      }
     }
   }
 
@@ -188,17 +286,20 @@ export function GameSessionProvider({ children }) {
     return runRequest(async () => {
       const url = isRegistering ? "/api/users/register" : "/api/users/login";
       const profile = await requestJSON(url, postJSON(credentials));
-      if (!isPlayerProfile(profile)) throw new Error("Hồ sơ người chơi không hợp lệ.");
-      returnToSetup();
+      if (!isPlayerProfile(profile)) throw new Error("Invalid player profile.");
+      if (restoreRetry !== "game") setRestoreRetry(null);
       setPlayerProfile(profile);
+      sessionChannel.current?.postMessage("changed");
     });
   }
 
   function logout() {
     return runRequest(async () => {
       await requestJSON("/api/users/logout", postJSON({}));
-      returnToSetup();
+      if (gameState?.creatorId) returnToSetup();
+      setGameHistory(null);
       setPlayerProfile(null);
+      sessionChannel.current?.postMessage("changed");
     });
   }
 
@@ -207,116 +308,155 @@ export function GameSessionProvider({ children }) {
       setGameHistory(null);
       try {
         const { games } = await requestJSON(`/api/users/${encodeURIComponent(playerProfile.id)}/games`);
-        if (!Array.isArray(games)) throw new Error("Lịch sử ván cờ không hợp lệ.");
+        if (!Array.isArray(games)) throw new Error("Invalid game history.");
         setGameHistory(games);
       } catch (error) {
         if (![401, 403, 404].includes(error.status)) throw error;
         setPlayerProfile(null);
-        returnToSetup();
-        setNotice({ type: "error", message: "Hãy đăng nhập lại để xem lịch sử." });
+        setNotice({ type: "error", message: "Sign in again to view your game history." });
       }
     });
   }
 
-  function openGame(url, options) {
+  function openGame(url, payload, target) {
+    const isReplacingGuest = pausedGuest?.moveNumber > 0 && gamePath(pausedGuest.id) !== url;
+    if ((restoreRetry === "game" || isReplacingGuest) && !window.confirm(t(
+      "Opening another game will replace the saved game in this tab. You may lose access to the previous game. Continue?",
+      "Mở ván khác sẽ thay ván đã lưu trong thẻ này. Bạn có thể mất quyền truy cập ván trước. Tiếp tục?",
+    ))) return;
     return runRequest(async () => {
-      const nextGame = await requestGameSnapshot(url, options).catch((error) => {
-        if (!options && handleAccessError(error)) return null;
+      const options = payload && postJSON(payload);
+      const nextGame = await requestGameSnapshot(url, playerProfile, options).catch(async (error) => {
+        if (!options && !isReplacingGuest && handleAccessError(error)) return null;
+        if (error.status === 409) {
+          setGameHistory(null);
+          setPlayerProfile(null);
+          const user = await getCurrentPlayer();
+          setPlayerProfile(user);
+          if (!user) throw new Error("Your session expired. Sign in again or play the computer as a guest.");
+          setNotice({ type: "error", username: user.username, target });
+          return null;
+        }
         throw error;
       });
       if (!nextGame) return;
-      if (playerProfile && nextGame.opponentType === "BOT" && !nextGame.creatorId) {
-        setPlayerProfile(null);
-        setNotice({ type: "status", message: "Phiên đã hết hạn. Bạn đang chơi với tư cách khách." });
-      }
+      interruptedGameID.current = null;
+      setPausedGuest(null);
       setGameState(nextGame);
-      setCanRetryRestore(false);
+      setRestoreRetry(null);
       setGameHistory(null);
       if (!storeGameID(nextGame.id)) {
         setNotice({
           type: "status",
-          message: "Ván đang chạy. Trình duyệt không lưu được mã để khôi phục sau khi tải lại.",
+          message: "Your game has started, but the browser could not save the game ID. You may lose access if you reload.",
         });
       }
-    });
+    }, target);
   }
 
   function cancelRoom() {
     return runRequest(async () => {
-      await requestJSON(`/api/games/${encodeURIComponent(gameState.id)}/cancel`, postJSON({}));
+      await requestJSON(`${gamePath(gameState.id)}/cancel`, gameRequest(playerProfile, postJSON({})));
       returnToSetup();
-      setNotice({ type: "status", message: "Đã hủy phòng." });
+      setNotice({ type: "status", message: "Room canceled." });
     });
   }
 
   function submitAction(action) {
-    if (!canHumanMove(gameState, playerProfile)) return;
+    if (isOutOfSync || !(action.type === "resign" ? canResign : isHumanTurn)) return;
     return runRequest(async () => {
-      setIsComputerThinking(gameState.opponentType === "BOT" && action.type !== "resign");
-      const gameUrl = `/api/games/${encodeURIComponent(gameState.id)}`;
+      setPendingAction(action);
+      const gameUrl = gamePath(gameState.id);
       try {
-        setGameState(await requestGameSnapshot(`${gameUrl}/actions`, postJSON(action)));
+        const payload = { ...action, expectedMoveNumber: gameState.moveNumber };
+        setGameState(await requestGameSnapshot(`${gameUrl}/actions`, playerProfile, postJSON(payload)));
       } catch (actionError) {
         // A stale turn can also return 403. Refresh once to distinguish it from lost access.
         if (actionError.status !== 403 && handleAccessError(actionError)) return;
         try {
-          const latestGame = await requestGameSnapshot(gameUrl);
+          const latestGame = await requestGameSnapshot(gameUrl, playerProfile);
           setGameState(latestGame);
-          setNotice({
-            type: "error",
-            message: actionError.status === 403 || JSON.stringify(latestGame) === JSON.stringify(gameState)
-              ? actionError.message
-              : "Kết nối bị gián đoạn. Bàn cờ đã được đồng bộ lại với máy chủ.",
-          });
+          let message = actionError.message;
+          if (actionError.status === 409) {
+            message = "The board has changed. Check the latest move and try again.";
+          } else if (!actionError.status && latestGame.moveNumber !== gameState.moveNumber) {
+            message = "The connection was interrupted. The board is back in sync.";
+          }
+          setNotice({ type: "error", message });
         } catch (error) {
+          if (error.status === 409) return refreshSession();
           if (handleAccessError(error)) return;
-          throw new Error(`${actionError.message} Chưa thể đồng bộ lại trạng thái ván cờ. Hãy thử lại sau.`);
+          setIsOutOfSync(true);
         }
       }
     });
   }
 
   useEffect(() => {
-    if (isRequestPending || gameState?.status !== "active") return;
-    if (gameState.opponentType === "BOT" && gameState.toMove === gameState.humanColor) return;
+    if (gameState?.status !== "active") return;
+    const isBotGame = gameState.opponentType === "BOT";
+    const shouldCheckSubmission = isBotGame && (pendingAction?.type === "move" || pendingAction?.type === "pass");
+    if (!shouldCheckSubmission && (isRequestPending || (!isOutOfSync && isBotGame && gameState.toMove === gameState.humanColor))) return;
     const controller = new AbortController();
     const { signal } = controller;
     let timer;
     async function refreshGame() {
       try {
-        const snapshot = await requestGameSnapshot(`/api/games/${encodeURIComponent(gameState.id)}`, { signal });
-        if (!signal.aborted && !requestInFlight.current) setGameState(snapshot);
+        const snapshot = await requestGameSnapshot(gamePath(gameState.id), playerProfile, { signal });
+        // The action response waits for KataGo. Check once for an accepted turn during a long search.
+        if (shouldCheckSubmission) {
+          if (!signal.aborted && requestInFlight.current && snapshot.status === "active"
+            && snapshot.toMove === "white" && snapshot.moveNumber === gameState.moveNumber + 1) {
+            setGameState(snapshot);
+            setPendingAction(null);
+          }
+          return;
+        }
+        if (signal.aborted || requestInFlight.current) return;
+        if (snapshot.moveNumber !== gameState.moveNumber || snapshot.status !== gameState.status) setNotice(null);
+        setGameState(snapshot);
+        setIsOutOfSync(false);
       } catch (error) {
-        if (!signal.aborted && !requestInFlight.current && handleAccessError(error)) return;
+        if (signal.aborted || requestInFlight.current || handleAccessError(error)) return;
+        if (error.status === 409) return refreshSession();
+        setIsOutOfSync(true);
       }
       if (!signal.aborted) timer = window.setTimeout(refreshGame, 2000);
     }
-    timer = window.setTimeout(refreshGame, 2000);
+    timer = window.setTimeout(refreshGame, shouldCheckSubmission ? 850 : 2000);
     return () => {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [gameState?.id, gameState?.status, gameState?.opponentType, gameState?.toMove, gameState?.humanColor, isRequestPending, handleAccessError]);
+  }, [gameState?.id, gameState?.status, gameState?.moveNumber, gameState?.opponentType, gameState?.toMove,
+    gameState?.humanColor, playerProfile, pendingAction, isRequestPending, isOutOfSync, handleAccessError, refreshSession]);
 
   const session = {
+    boardSize, setBoardSize,
+    difficulty, setDifficulty,
+    customVisits, setCustomVisits,
     gameState,
+    pausedGuest,
     playerProfile,
     gameHistory,
     isRestoring,
     isRequestPending,
-    isComputerThinking,
-    isHumanTurn: canHumanMove(gameState, playerProfile),
+    pendingAction,
+    isHumanTurn,
+    playerColor,
+    canResign,
+    isOutOfSync,
     notice,
-    canRetryRestore,
+    restoreRetry,
     authenticatePlayer,
     logout,
     loadHistory,
-    resumeGame: (id) => openGame(`/api/games/${encodeURIComponent(id)}`),
-    startGame: (settings) => openGame("/api/games", postJSON(settings)),
-    joinGame: (invite) => openGame("/api/games/join", postJSON(invite)),
+    resumeGame: (id) => openGame(gamePath(id)),
+    startGame: (settings) => openGame("/api/games", settings, "start"),
+    joinGame: (invite) => openGame("/api/games/join", invite, "join"),
     cancelRoom,
     submitAction,
-    returnToSetup,
+    leaveGame,
     retryRestore: () => setRestoreAttempt((attempt) => attempt + 1),
   };
 

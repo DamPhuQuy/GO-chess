@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   ForbiddenException,
   Injectable,
   InternalServerErrorException,
@@ -164,19 +165,21 @@ export class GameService {
     actingPlayerId: string | null,
   ): Promise<GameSnapshot> {
     const game = this.findGame(gameId, actingPlayerId);
-    const players = game.getMetadata();
+    const snapshot = game.getSnapshot();
+    if (submittedAction.expectedMoveNumber !== snapshot.moveNumber) {
+      throw new ConflictException('The board has changed. Refresh the game and try again.');
+    }
     const move = this.toGameMove(submittedAction);
 
-    if (players?.opponentType === 'HUMAN') {
-      if (!players.whitePlayerId) {
-        throw new BadRequestException('Hãy chờ đối thủ vào phòng.');
+    if (snapshot.opponentType === 'HUMAN') {
+      if (!snapshot.whitePlayerId) {
+        throw new BadRequestException('Wait for your opponent to join.');
       }
-      const isBlackTurn = game.getSnapshot().toMove === 'black';
-      const expectedPlayerId = isBlackTurn ? players.blackPlayerId : players.whitePlayerId;
-      if (actingPlayerId !== expectedPlayerId) {
-        throw new ForbiddenException('Chưa đến lượt bạn.');
+      const isBlack = actingPlayerId === snapshot.blackPlayerId;
+      if (move.kind !== 'resign' && isBlack !== (snapshot.toMove === 'black')) {
+        throw new ForbiddenException('Wait for your turn.');
       }
-      this.playMove(game, isBlackTurn ? Stone.Black : Stone.White, move);
+      this.playMove(game, isBlack ? Stone.Black : Stone.White, move);
     } else {
       // Versus BOT: human plays Black, then bot plays White
       this.playMove(game, Stone.Black, move);

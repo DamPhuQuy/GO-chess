@@ -41,10 +41,10 @@ after(async () => {
   await rm(directory, { recursive: true });
 });
 
-async function request(path, status, cookie = '', body) {
+async function request(path, status, cookie = '', body, headers = {}) {
   const response = await fetch(`${origin}/api/${path}`, {
     method: body ? 'POST' : 'GET',
-    headers: { cookie, 'Content-Type': 'application/json' },
+    headers: { cookie, 'Content-Type': 'application/json', ...headers },
     body: JSON.stringify(body),
   });
   assert.equal(response.status, status, path);
@@ -108,7 +108,9 @@ test('guest bot games retain custom settings and moves after a restart', async (
   const snapshots = [];
   for (const boardSize of [9, 19]) {
     const game = await request('games', 201, '', { boardSize, difficulty: 'custom', customVisits: 127 });
-    const played = await request(`games/${game.id}/actions`, 200, '', { type: 'move', x: 2, y: 3 });
+    const played = await request(`games/${game.id}/actions`, 200, '', {
+      type: 'move', x: 2, y: 3, expectedMoveNumber: game.moveNumber,
+    });
     assert.equal(played.botEngine, 'fallback');
     assert.equal(played.board[3][2], 'black');
     assert.ok(played.board.flat().includes('white'));
@@ -122,8 +124,125 @@ test('guest bot games retain custom settings and moves after a restart', async (
     assert.equal(restored.visits, 127);
     assert.equal(restored.botEngine, 'fallback');
     assert.deepEqual(restored.board, played.board);
-    const finished = await request(`games/${played.id}/actions`, 200, '', { type: 'resign' });
+    await request(`games/${played.id}/actions`, 409, '', { type: 'pass', expectedMoveNumber: 0 });
+    const finished = await request(`games/${played.id}/actions`, 200, '', {
+      type: 'resign', expectedMoveNumber: restored.moveNumber,
+    });
     assert.deepEqual(finished.result, { winner: 'white', reason: 'resignation' });
+  }
+});
+
+test('bot games require the displayed move number and reject a duplicate pass after the reply', async () => {
+  const game = await request('games', 201, '', { boardSize: 9 }, { 'X-Expected-User': 'guest' });
+  const actions = `games/${game.id}/actions`;
+  for (const expectedMoveNumber of [undefined, null, -1, 0.5, '0']) {
+    await request(actions, 400, '', { type: 'pass', expectedMoveNumber });
+  }
+  await request(actions, 200, '', { type: 'move', x: 4, y: 4, expectedMoveNumber: 0 });
+  const pass = { type: 'pass', expectedMoveNumber: 2 };
+  const replied = await request(actions, 200, '', pass);
+  assert.equal(replied.moveNumber, 4);
+  assert.equal(replied.status, 'active');
+  assert.equal(replied.toMove, 'black');
+  await request(actions, 409, '', pass);
+  assert.deepEqual(await request(`games/${game.id}`, 200), replied);
+});
+
+test('a stale tab cannot pass, resign or place a stone when Black gets the turn back', async () => {
+  const host = await request('users/register', 201, '', { username: 'host', password: 'test-only' });
+  const guest = await request('users/register', 201, '', { username: 'guest', password: 'test-only' });
+  const room = await request('games', 201, host.cookie, { opponentType: 'HUMAN', boardSize: 9 });
+  await request('games/join', 200, guest.cookie, { inviteCode: room.inviteCode });
+  const actions = `games/${room.id}/actions`;
+  await request(actions, 200, host.cookie, { type: 'move', x: 4, y: 4, expectedMoveNumber: 0 });
+  const passed = await request(actions, 200, guest.cookie, { type: 'pass', expectedMoveNumber: 1 });
+  assert.equal(passed.moveNumber, 2);
+  assert.equal(passed.status, 'active');
+  await request(actions, 401, '', { type: 'pass', expectedMoveNumber: 0 });
+  for (const action of [{ type: 'pass' }, { type: 'resign' }, { type: 'move', x: 3, y: 3 }]) {
+    const conflict = await request(actions, 409, host.cookie, { ...action, expectedMoveNumber: 0 });
+    assert.match(conflict.error, /The board has changed/);
+  }
+  assert.deepEqual(await request(`games/${room.id}`, 200, host.cookie), passed);
+});
+
+test('illegal moves explain the rule at the displayed point and preserve the turn', async () => {
+  const register = (username) => request('users/register', 201, '', { username, password: 'test-only' });
+  const black = await register('ko-black');
+  const white = await register('ko-white');
+  const room = await request('games', 201, black.cookie, { opponentType: 'HUMAN', boardSize: 9 });
+  let board = await request('games/join', 200, white.cookie, { inviteCode: room.inviteCode });
+
+  async function play(x, y, expectedError) {
+    const { cookie } = board.toMove === 'black' ? black : white;
+    const move = { type: 'move', x, y, expectedMoveNumber: board.moveNumber };
+    const response = await request(`games/${room.id}/actions`, expectedError ? 400 : 200, cookie, move);
+    if (expectedError) {
+      assert.match(response.error, expectedError);
+      assert.deepEqual(await request(`games/${room.id}`, 200, cookie), board);
+    } else {
+      board = response;
+    }
+  }
+
+  await play(0, 7);
+  await play(0, 7, /A2 is occupied/);
+  await play(0, 8);
+  await play(8, 1);
+  await play(1, 7);
+  await play(7, 0);
+  await play(8, 0, /Suicide at J9/);
+  await play(2, 8);
+  await play(1, 8);
+  await play(0, 8, /Ko at A1/);
+});
+
+test('account changes cannot read, cancel or resign under the wrong identity', async () => {
+  const register = (username) => request('users/register', 201, '', { username, password: 'testing' });
+  const black = await register('tab-black');
+  const white = await register('tab-white');
+  const room = await request('games', 201, black.cookie, { opponentType: 'HUMAN', boardSize: 9 });
+  const path = `games/${room.id}`;
+  await request(`${path}/cancel`, 409, black.cookie, {}, { 'X-Expected-User': white.id });
+  const joined = await request('games/join', 200, white.cookie, { inviteCode: room.inviteCode });
+  const stale = { 'X-Expected-User': black.id };
+  for (const lookup of [path, `games/code/${room.inviteCode}`]) {
+    await request(lookup, 409, white.cookie, undefined, stale);
+    assert.deepEqual(await request(lookup, 200, white.cookie), joined);
+  }
+  for (const type of ['pass', 'resign']) {
+    const conflict = await request(`${path}/actions`, 409, white.cookie, { type, expectedMoveNumber: 0 }, stale);
+    assert.match(conflict.error, /session has changed/);
+  }
+  assert.deepEqual(await request(path, 200, black.cookie, undefined, stale), joined);
+});
+
+test('either seated player may resign while waiting, and the result survives replay', async () => {
+  const register = (username) => request('users/register', 201, '', { username, password: 'testing' });
+  const black = await register('resign-black');
+  const white = await register('resign-white');
+  const bystander = await register('resign-other');
+  const resign = { type: 'resign', expectedMoveNumber: 0 };
+  for (const [player, winner] of [[white, 'black'], [black, 'white']]) {
+    const room = await request('games', 201, black.cookie, { opponentType: 'HUMAN', boardSize: 9 });
+    const path = `games/${room.id}`;
+    const actions = `${path}/actions`;
+    await request(actions, 400, black.cookie, resign);
+    await request('games/join', 200, white.cookie, { inviteCode: room.inviteCode });
+    await request(actions, 403, bystander.cookie, resign);
+    await request(actions, 403, white.cookie, { type: 'pass', expectedMoveNumber: 0 });
+    if (player === black) {
+      await request(actions, 200, black.cookie, { type: 'move', x: 3, y: 5, expectedMoveNumber: 0 });
+      await request(actions, 409, black.cookie, resign);
+    }
+    const submission = { ...resign, expectedMoveNumber: player === white ? 0 : 1 };
+    const finished = await request(actions, 200, player.cookie, submission, { 'X-Expected-User': player.id });
+    assert.equal(finished.status, 'finished');
+    assert.deepEqual(finished.result, { winner, reason: 'resignation' });
+    await request(actions, 400, player.cookie, submission);
+    await stopServer();
+    await startServer();
+    for (const side of [black, white]) assert.deepEqual(await request(path, 200, side.cookie), finished);
   }
 });
 
@@ -158,6 +277,12 @@ test('only the host can cancel a waiting room and only participants can play', a
   const settings = { opponentType: 'HUMAN', boardSize: 9 };
   await request('games', 401, '', settings);
   await request('games', 400, host.cookie, { ...settings, creatorId: outsider.id });
+  const staleProfile = { 'X-Expected-User': outsider.id };
+  const conflict = await request('games', 409, host.cookie, settings, staleProfile);
+  assert.match(conflict.error, /Your session has changed/);
+  await request('games', 409, host.cookie, { boardSize: 9 }, { 'X-Expected-User': 'guest' });
+  await request('games', 409, '', { boardSize: 9 }, staleProfile);
+  assert.deepEqual((await request(`users/${host.id}/games`, 200, host.cookie)).games, []);
   const waiting = await request('games', 201, host.cookie, settings);
   const waitingHistory = await request(`users/${host.id}/games`, 200, host.cookie);
   assert.equal(waitingHistory.games[0].opponent_name, null);
@@ -167,7 +292,8 @@ test('only the host can cancel a waiting room and only participants can play', a
   await request(`games/${waiting.id}`, 404, host.cookie);
 
   const password = 'private-room';
-  const room = await request('games', 201, host.cookie, { ...settings, gameMode: 'PRIVATE', password });
+  const privateRoom = { ...settings, gameMode: 'PRIVATE', password };
+  const room = await request('games', 201, host.cookie, privateRoom, { 'X-Expected-User': host.id });
   const invite = { inviteCode: room.inviteCode, password };
   await request(`games/${room.id}`, 403, outsider.cookie);
   await request(`games/code/${room.inviteCode}`, 403, outsider.cookie);
@@ -176,20 +302,21 @@ test('only the host can cancel a waiting room and only participants can play', a
   await request('games/join', 400, guest.cookie, { ...invite, playerId: outsider.id });
   const wrongPassword = await request('games/join', 400, guest.cookie, { ...invite, password: 'incorrect' });
   assert.equal(wrongPassword.error, 'Incorrect room password.');
-  const joined = await request('games/join', 200, guest.cookie, invite);
+  await request('games/join', 409, guest.cookie, invite, staleProfile);
+  const joined = await request('games/join', 200, guest.cookie, invite, { 'X-Expected-User': guest.id });
   assert.equal(joined.blackPlayerId, host.id);
   assert.equal(joined.whitePlayerId, guest.id);
   await request(`games/${room.id}/cancel`, 400, host.cookie, {});
 
   const actions = `games/${room.id}/actions`;
-  const pass = { type: 'pass' };
+  const pass = { type: 'pass', expectedMoveNumber: 0 };
   await request(actions, 401, '', pass);
   await request(actions, 403, outsider.cookie, pass);
   await request(`${actions}?playerId=${host.id}`, 403, guest.cookie, pass);
   assert.equal((await request(actions, 200, host.cookie, pass)).toMove, 'white');
   const active = await request(`users/${guest.id}/games`, 200, guest.cookie);
   assert.equal(active.games[0].to_move, 'white');
-  const finished = await request(actions, 200, guest.cookie, pass);
+  const finished = await request(actions, 200, guest.cookie, { type: 'pass', expectedMoveNumber: 1 });
   assert.equal(finished.result.reason, 'area_score');
   assert.equal(finished.result.score.whiteKomi, 7.5);
   assert.equal(Object.values(finished.result.score.territory).filter(owner => owner === 'neutral').length, 81);
