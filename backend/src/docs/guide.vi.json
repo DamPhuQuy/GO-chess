@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "title": "Cẩm nang cờ vây",
   "introduction": "Thử ba nước trên bàn 9×9. Học cách cứu quân, kết thúc ván và tự tính điểm. Sau đó áp dụng trên bàn 19×19.",
   "ruleProfile": {
@@ -644,6 +644,227 @@
         12,
         13,
         16
+      ]
+    },
+    {
+      "id": "cuu-quan-9x9",
+      "title": "14. Cứu quân bị atari",
+      "path": "Nhập môn · 9×9",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Nhóm của bạn chỉ còn một khí. Trước khi chạy, hãy nhìn các quân đang vây mình. Có quân nào bắt được ngay không? Bạn có thể tự đi cho cả hai bên trên bàn tập hoặc xem từng nước mẫu."
+        },
+        {
+          "type": "diagram",
+          "example": "captureToEscape",
+          "title": "Tìm đường thoát thứ hai",
+          "notes": [
+            "Hai quân C5 và D5 chỉ có thể chạy xuống D4. Hãy tìm nước bắt quân giúp cặp này có thêm một khí.",
+            "Đen bắt quân E5. Cặp quân vừa có hai khí D4 và E5. Chấm xanh đánh dấu các khí của quân vừa đặt.",
+            "Trắng chặn ở D4. Đen có thể nối cặp quân với các quân bên phải ở đâu?",
+            "Sáu quân Đen giờ có chung năm khí. Hãy đếm các chấm xanh, mỗi giao điểm chỉ tính một lần."
+          ],
+          "alternatives": {
+            "0": {
+              "D4": "Đi D4 thì cả ba quân chỉ còn khí E4. Hãy cầm Trắng ở hình tiếp theo để thử bắt.",
+              "F4": "Đi F4 thì quân Trắng E5 vẫn còn trên bàn. Trắng có thể đi D4 bắt cả hai quân Đen."
+            }
+          }
+        },
+        {
+          "type": "diagram",
+          "example": "punishExtension",
+          "title": "Đổi bên cầm quân",
+          "notes": [
+            "Lần này Đen chạy xuống D4. Bạn cầm Trắng, hãy bắt cả ba quân Đen trong một nước.",
+            "Trắng lấp khí cuối, cả chuỗi Đen bị nhấc khỏi bàn. Điểm này cũng chính là đường thoát của Đen ở hình trước."
+          ],
+          "alternatives": {
+            "0": {
+              "E3": "E3 nằm chéo với D4. Hãy tìm điểm trống sát chuỗi Đen theo hàng ngang hoặc dọc."
+            }
+          }
+        },
+        {
+          "type": "check",
+          "title": "Trước khi chạy quân, cần đếm gì?",
+          "text": "Hình dung quân mới đã đặt và nhấc các quân bị bắt ra. Đếm khí của cả chuỗi. Nếu vẫn chỉ còn một khí, hãy tính nước đáp của đối thủ trước khi bỏ thêm quân vào."
+        }
+      ],
+      "chapters": [
+        1,
+        2,
+        5
+      ]
+    },
+    {
+      "id": "song-chet-tren-bien",
+      "title": "15. Ba hay bốn điểm làm mắt?",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Trắng bị vây sát biên trên. Hãy thử che một điểm trống và xem Trắng còn chia được hai mắt riêng biệt không. So sánh hai hình trong chương 6, trang 102."
+        },
+        {
+          "type": "diagram",
+          "example": "straightThree",
+          "title": "Ba điểm thẳng",
+          "notes": [
+            "Trắng có D9, E9 và F9. Nếu cầm Trắng, bạn sẽ đi đâu để tạo hai mắt? Hãy cầm Đen chiếm điểm ấy trước.",
+            "Quân ở giữa ngăn Trắng chia mắt. Hãy cầm Trắng lấp đầu bên trái.",
+            "Cả hai nhóm chỉ còn khí F9. Đen có thể đi vào đó vì luật xét bắt quân trước khi xét tự sát.",
+            "Đen bắt cả mười quân. Nếu Trắng đi E9 trước, hai điểm trống hai bên đã thành hai mắt riêng biệt."
+          ],
+          "alternatives": {
+            "0": {
+              "D9": "Sau D9, Trắng chiếm giữa ở E9, bắt quân của bạn và có hai mắt tại D9 và F9.",
+              "F9": "Nếu Đen đi F9, Trắng đáp E9, bắt quân vừa đặt và tạo hai mắt D9 và F9."
+            },
+            "1": {
+              "F9": "F9 là nước đối xứng. Đen sẽ bắt cả mười quân ở D9. Hãy thử đầu kia để đi theo hình mẫu."
+            }
+          }
+        },
+        {
+          "type": "diagram",
+          "example": "straightFour",
+          "title": "Bốn điểm thẳng",
+          "notes": [
+            "Lần này Trắng có bốn điểm trống từ D9 đến G9. Hãy tấn công ở điểm bên trái trong hai điểm giữa.",
+            "Trắng vẫn còn điểm giữa thứ hai. Hãy thử đi vào đó.",
+            "Đen chưa thể bắt nhóm Trắng từ đầu nào. Thử D9 hoặc G9 để kiểm tra. Sau đó đi nơi khác ở E5 để xem Trắng bắt quân.",
+            "Trắng có thể bắt quân vừa chui vào. Đầu nào là khí cuối của quân Đen?",
+            "Trắng có hai mắt ở E9 và G9. Hãy cầm Đen thử đi vào từng mắt. Khi chơi trên web, nhớ bắt quân mắc kẹt trước khi hai bên cùng bỏ lượt."
+          ],
+          "alternatives": {
+            "0": {
+              "F9": "F9 cho kết quả đối xứng. Trắng đáp E9. Thử đi E9 trước để xem thứ tự còn lại."
+            },
+            "1": {
+              "D9": "Sau D9, Đen còn khí F9. Nếu Đen chạy ra đó và Trắng đi G9 bắt cả hai quân thì hai điểm trống vẫn liền nhau. Trắng chỉ có một khoảng làm mắt."
+            }
+          }
+        },
+        {
+          "type": "check",
+          "title": "Trắng có thể bỏ mặc hình ba điểm thẳng không?",
+          "text": "Trong hình này, ai chiếm điểm giữa trước sẽ quyết định sống chết. Với bốn điểm thẳng, Đen chiếm điểm giữa nào thì Trắng lấy điểm giữa kia. Trước khi áp dụng, hãy kiểm tra chuỗi bao quanh đã nối liền và khoảng trống đã khép kín chưa."
+        }
+      ],
+      "chapters": [
+        3,
+        6
+      ]
+    },
+    {
+      "id": "thi-quan-va-tien-thu",
+      "title": "16. Khi nào nên thí quân?",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Hãy tìm một nước có hai tác dụng. Nếu phải đi nhiều nước để cứu một quân, thử so với lợi ích khi đi nơi khác. Khi được chủ động chọn nơi đi tiếp, bạn đang giữ tiên thủ (sente)."
+        },
+        {
+          "type": "diagram",
+          "example": "efficientShape",
+          "title": "Vừa nối quân vừa gây sức ép",
+          "notes": [
+            "Đen muốn nối F6 với cặp quân phía dưới. Hãy tạo hình đốt tre, chừa hai đường nối đồng thời gây sức ép lên D6.",
+            "Đen lấy đi một khí của D6 và có thể nối ở E5 hoặc F5. Hãy cầm Trắng thử cắt từ bên phải.",
+            "Trắng đã chiếm một điểm nối. Hãy dùng điểm còn lại.",
+            "Cả năm quân Đen đã nối liền. Đen còn vươn tới sát quân Trắng bên trái."
+          ],
+          "alternatives": {
+            "0": {
+              "F5": "F5 nối ngay, nhưng F5, F4 và E4 tạo thành tam giác trống. Có cách nào nối mà còn lấy được một khí của D6 không?"
+            },
+            "1": {
+              "E5": "Trắng cũng có thể đi E5. Đen sẽ nối ở F5. Thử từ bên phải để theo hình mẫu."
+            }
+          }
+        },
+        {
+          "type": "diagram",
+          "example": "sacrifice",
+          "title": "Biết lúc dừng",
+          "notes": [
+            "Trắng cắt ở C7. Hãy atari từ bên trái để đẩy quân này về phía biên trên.",
+            "Trắng chỉ còn một đường chạy. Hãy tìm khí cuối của C7.",
+            "Giờ hãy nối B7 với C6. Tạm để quân lẻ D7 lại.",
+            "Đen đã nối chắc bên trái. Hãy cầm Trắng nối dài sang phải trên hàng hai để atari quân D7.",
+            "Hãy dừng lại ở đây. Đen có thể thí D7 để giành tiên thủ đi nơi khác. Muốn biết chạy quân tốn gì, thử đi vào khí cuối E7.",
+            "Đen đã thêm một quân mà vẫn chỉ còn một khí. Hãy cầm Trắng bắt cả cặp.",
+            "Trắng bắt được hai quân. Hãy lùi hai nước để so sánh. Nếu bỏ D7, Đen đã có thể dùng lượt đó ở nơi khác trên bàn."
+          ],
+          "alternatives": {
+            "0": {
+              "C8": "C8 đẩy Trắng về B7. Nên ép theo hướng nào để Đen củng cố phía dưới còn Trắng phải chạy lên trên?"
+            },
+            "4": {
+              "G6": "Chọn đi nơi khác là đúng ý bài. Hãy so với E7 để thấy rủi ro khi cố cứu quân lẻ."
+            }
+          }
+        },
+        {
+          "type": "check",
+          "title": "Khi nào thí quân có lợi?",
+          "text": "Trước khi bỏ quân, hãy nói rõ mình đổi được gì. Ở đây Đen nối bên trái, còn Trắng tốn thêm một nước khóa D7. Nếu quân định thí đang chia cắt hai nhóm yếu của đối phương, hãy tính lại giá trị của nó."
+        }
+      ],
+      "chapters": [
+        7,
+        8,
+        11
+      ]
+    },
+    {
+      "id": "tinh-diem-9x9",
+      "title": "17. Thắng nửa điểm",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Trước khi bỏ lượt, hãy tìm chỗ hở, quân còn bắt được và điểm trung lập. Dùng luật tính diện tích của web. Ở mỗi hình cần tính điểm, giả sử hai bên bỏ lượt ngay tại đó, không xâm nhập hay bắt thêm quân."
+        },
+        {
+          "type": "diagram",
+          "example": "sealGap",
+          "title": "Khép biên giới trước",
+          "notes": [
+            "Vùng trống bên trái còn chạm quân Trắng qua một chỗ hở. Đen đi đâu để vây kín ba cột bên trái?",
+            "Đen có 13 quân và 27 điểm trống. E5 còn chạm cả hai màu. Hãy cầm Trắng chiếm điểm trung lập này.",
+            "Đen có 40 điểm. Trắng có 14 quân và 27 điểm trống, cộng lại là 41 trước komi. Thêm 7,5 điểm thành 48,5. Trắng hơn 8,5 điểm."
+          ],
+          "alternatives": {
+            "0": {
+              "E5": "E5 thêm một điểm, nhưng Trắng có thể vào D3. Hãy lần theo đường trống từ C3 đến sát E3 rồi chặn trước.",
+              "A1": "A1 vẫn để hở. Hãy dò dọc theo đường biên sát các quân Trắng."
+            }
+          }
+        },
+        {
+          "type": "diagram",
+          "example": "halfPoint",
+          "title": "Bỏ lượt hay lấy điểm cuối?",
+          "notes": [
+            "Ở thế mới này, Đen vừa bỏ lượt. Đen có 44 điểm, Trắng có 36 cộng 7,5. Nếu cũng bỏ lượt, Trắng thua 0,5 điểm. Bạn có thể đảo ngược kết quả không?",
+            "Trắng thêm một điểm ở E5, được 37 + 7,5 = 44,5 so với 44 của Đen. Nếu cả hai bỏ lượt từ đây, Trắng thắng nửa điểm."
+          ],
+          "alternatives": {
+            "0": {
+              "J1": "J1 đã được tính cho Trắng. Thay một điểm đất bằng một quân Trắng thì tổng vẫn là 43,5.",
+              "G5": "G5 đã nằm trong đất Trắng. Hãy tìm điểm trống chạm cả hai màu."
+            }
+          }
+        },
+        {
+          "type": "check",
+          "title": "Vì sao lượt bỏ trước đó không còn được tính?",
+          "text": "Một nước đặt quân ngắt chuỗi bỏ lượt. Web chờ hai lượt bỏ liên tiếp rồi đếm mọi quân còn trên bàn. Trước đó, hãy lấy các điểm trung lập có giá trị và bắt hết quân chết."
+        }
+      ],
+      "chapters": [
+        1
       ]
     }
   ],

@@ -26,7 +26,7 @@ export default function BoardDiagram({ block }) {
     const { kind, coordinate } = feedback;
     if (kind !== "retry") return getStudyError(kind, coordinate, t);
     if (!canContinue) return t("This move is legal. The sample line ends here.", "Nước này hợp lệ. Chuỗi mẫu đã kết thúc.");
-    return t(
+    return block.alternatives?.[step]?.[coordinate] ?? t(
       `${coordinate} is legal. This example follows a different line.`,
       `${coordinate} hợp lệ. Ví dụ này minh họa một cách đi khác.`,
     );

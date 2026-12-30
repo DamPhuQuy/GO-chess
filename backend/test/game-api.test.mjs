@@ -71,6 +71,10 @@ test('the rules guide defaults to English and keeps the same anchors in Vietname
   assert.equal(english.title, 'How to play Go');
   assert.equal(vietnamese.title, 'Cẩm nang cờ vây');
   assert.deepEqual(vietnamese.sections.map(({ id }) => id), english.sections.map(({ id }) => id));
+  assert.deepEqual(english.sections.filter(section => section.path).map(section => section.path),
+    ['Beginner · 9×9']);
+  assert.deepEqual(vietnamese.sections.filter(section => section.path).map(section => section.path),
+    ['Nhập môn · 9×9']);
 });
 
 test('the last neutral point in the beginner lesson reverses a half-point loss', () => {

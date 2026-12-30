@@ -2,6 +2,7 @@ import { createPosition, getStudyLine } from "../board.js";
 import { chapters, getExerciseLine } from "./textbook.js";
 
 const chase = { black: "E6 E7 F5 G5", white: "F6" };
+const rescue = { black: "C5 D5 E6 F5", white: "B5 C6 D6 C4 E5 D3" };
 
 export const guideExamples = {
   opening: { moves: "C7 G3 E5", shouldShowLiberties: true },
@@ -38,6 +39,28 @@ export const guideExamples = {
   dame: {
     black: "D1 D2 D3 D4 D5 D6 D7 D8 D9 E6 E7 E8 E9",
     white: "F1 F2 F3 F4 F5 F6 F7 F8 F9 E1 E2 E3 E4",
+    moves: "E5",
+  },
+  captureToEscape: { ...rescue, moves: "E4 D4 E5", shouldShowLiberties: true },
+  punishExtension: { ...rescue, black: rescue.black + " D4", first: "white", moves: "E4" },
+  straightThree: { chapter: 6, moves: "E9 D9 F9" },
+  straightFour: {
+    black: "A9 B9 J9 A8 J8 A7 B7 C7 D7 E7 F7 G7 H7 J7",
+    white: "C9 H9 B8 C8 D8 E8 F8 G8 H8",
+    moves: "E9 F9 E5 D9",
+    canTest: true,
+  },
+  efficientShape: { chapter: 11, moves: "E6 F5 E5" },
+  sacrifice: { chapter: 8, moves: "B7 C8 B6 D8 E7 E8" },
+  sealGap: {
+    black: "D1 D2 D4 D5 D6 D7 D8 D9 E6 E7 E8 E9",
+    white: "F1 F2 F3 F4 F5 F6 F7 F8 F9 E1 E2 E3 E4",
+    moves: "D3 E5",
+  },
+  halfPoint: {
+    black: "D1 D2 D3 D4 D5 D6 D7 D8 D9 E1 E2 E3 E4 E6 E7 E8 E9",
+    white: "F1 F2 F3 F4 F5 F6 F7 F8 F9",
+    first: "white",
     moves: "E5",
   },
 };

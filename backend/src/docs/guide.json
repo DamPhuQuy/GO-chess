@@ -1,5 +1,5 @@
 {
-  "version": "1.1.0",
+  "version": "1.2.0",
   "title": "How to play Go",
   "introduction": "Start with three moves on a 9×9 board. Learn to save a group, finish a game and check the score. Then try the same ideas on 19×19.",
   "ruleProfile": {
@@ -644,6 +644,227 @@
         12,
         13,
         16
+      ]
+    },
+    {
+      "id": "cuu-quan-9x9",
+      "title": "14. Escape from atari",
+      "path": "Beginner · 9×9",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Your group has one liberty left. Before you extend, check the stones surrounding it. Can you capture one of them? Play both colors on the practice boards, or reveal one move at a time."
+        },
+        {
+          "type": "diagram",
+          "example": "captureToEscape",
+          "title": "Find a second way out",
+          "notes": [
+            "The pair at C5 and D5 can only extend to D4. Find a capture that opens another liberty for the pair.",
+            "Black takes the stone at E5. The pair now has D4 and E5. The green dots show the liberties of the stone just played.",
+            "White blocks at D4. Which point joins the pair to the black stones on the right?",
+            "The six black stones now share five liberties. Count the green dots, counting each point just once."
+          ],
+          "alternatives": {
+            "0": {
+              "D4": "D4 leaves the three stones with only E4. Try playing White in the next diagram to see the capture.",
+              "F4": "F4 leaves the white stone at E5 on the board. White can still take both black stones at D4."
+            }
+          }
+        },
+        {
+          "type": "diagram",
+          "example": "punishExtension",
+          "title": "Switch sides",
+          "notes": [
+            "Black tried to run at D4 instead. As White, take all three black stones in one move.",
+            "White takes the last liberty and the whole chain comes off. The same point was Black’s escape in the first diagram."
+          ],
+          "alternatives": {
+            "0": {
+              "E3": "E3 is a diagonal step from D4. Look for an empty point touching the chain along a line."
+            }
+          }
+        },
+        {
+          "type": "check",
+          "title": "What should you count before running?",
+          "text": "Picture the new stone on the board. Count the liberties of the entire chain after captures. If it still has just one, read the opponent’s reply before you add another stone."
+        }
+      ],
+      "chapters": [
+        1,
+        2,
+        5
+      ]
+    },
+    {
+      "id": "song-chet-tren-bien",
+      "title": "15. Three or four spaces for eyes?",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "White is surrounded along the top edge. Cover one empty point in your mind. Can White still split the space into two separate eyes? Compare the two shapes from chapter 6, page 102."
+        },
+        {
+          "type": "diagram",
+          "example": "straightThree",
+          "title": "Straight three",
+          "notes": [
+            "White has D9, E9 and F9. Where would White play to make two eyes? Take that point as Black.",
+            "The middle stone keeps White from splitting the space. Try filling the left end as White.",
+            "Both groups have only F9 left. Black can play there because the capture happens first.",
+            "Black takes all ten stones. If White had played first at E9, the empty points on either side would have been separate eyes."
+          ],
+          "alternatives": {
+            "0": {
+              "D9": "After D9, White takes the middle at E9, captures your stone and keeps eyes at D9 and F9.",
+              "F9": "White answers F9 at E9, takes your stone and makes eyes at D9 and F9."
+            },
+            "1": {
+              "F9": "F9 is the mirror move. Black would take all ten at D9. Try the other end to follow this line."
+            }
+          }
+        },
+        {
+          "type": "diagram",
+          "example": "straightFour",
+          "title": "Straight four",
+          "notes": [
+            "Now White has four spaces from D9 to G9. Attack at the left of the two middle points.",
+            "White can still take the other middle point. Try it.",
+            "Black cannot take the group at either end. Try D9 or G9 to check. Then play away at E5 so White can demonstrate the capture.",
+            "White can now remove the intruder. Which end is Black’s last liberty?",
+            "White has two eyes at E9 and G9. Test either one as Black. In this app, remove the trapped stone before both players pass."
+          ],
+          "alternatives": {
+            "0": {
+              "F9": "F9 works the same way in reverse. White replies at E9. Try E9 first to see the other order."
+            },
+            "1": {
+              "D9": "D9 leaves Black one liberty at F9. If Black extends there and White captures both stones at G9, the two empty points touch. That gives White only one eye space."
+            }
+          }
+        },
+        {
+          "type": "check",
+          "title": "Can White leave a straight three alone?",
+          "text": "Here the first player to the middle decides the result. With four straight spaces, White can answer either middle move at the other. First check that the surrounding chain is connected and the space is really enclosed."
+        }
+      ],
+      "chapters": [
+        3,
+        6
+      ]
+    },
+    {
+      "id": "thi-quan-va-tien-thu",
+      "title": "16. When to let a stone go",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "First look for a move that does two jobs. If saving one stone takes several moves, compare what you could gain elsewhere. Having the next free choice of where to play is called sente."
+        },
+        {
+          "type": "diagram",
+          "example": "efficientShape",
+          "title": "Connect and put pressure on White",
+          "notes": [
+            "Black wants to link F6 to the pair below. Form a bamboo joint, leaving two ways to connect while pressing on D6.",
+            "Black takes a liberty from D6 and can connect at either E5 or F5. Try cutting from the right as White.",
+            "White has taken one connecting point. Use the other.",
+            "All five black stones are connected. Black also reached toward the white stone on the left."
+          ],
+          "alternatives": {
+            "0": {
+              "F5": "F5 connects immediately, but F5, F4 and E4 make an empty triangle. Can you also take a liberty from D6?"
+            },
+            "1": {
+              "E5": "White can also push at E5. Black would connect at F5. Start on the right to follow this example."
+            }
+          }
+        },
+        {
+          "type": "diagram",
+          "example": "sacrifice",
+          "title": "Stop at the right moment",
+          "notes": [
+            "White cut at C7. Give atari from the left to send that stone toward the top edge.",
+            "White has only one way to extend. Find the last liberty of C7.",
+            "Now link B7 to C6. Leave the single stone at D7 for a moment.",
+            "Black has a solid chain on the left. As White, extend right along the second line to put D7 in atari.",
+            "Stop here. Black can sacrifice D7 and play elsewhere. To see what running costs, try the last liberty at E7.",
+            "Black has added a stone but still has just one liberty. Take the pair as White.",
+            "White took two stones. Go back two moves and compare. By leaving D7 alone, Black could spend that turn on another part of the board."
+          ],
+          "alternatives": {
+            "0": {
+              "C8": "C8 pushes White toward B7. Which direction lets you secure your stones below while White runs along the top?"
+            },
+            "4": {
+              "G6": "Playing away is the idea. Compare it with E7 to see the risk of trying to save the lone stone."
+            }
+          }
+        },
+        {
+          "type": "check",
+          "title": "When is a sacrifice worth it?",
+          "text": "Name the gain before giving up a stone. Here Black connected on the left and White spent another move trapping D7. Check whether your stone cuts two weak groups apart before you give it up."
+        }
+      ],
+      "chapters": [
+        7,
+        8,
+        11
+      ]
+    },
+    {
+      "id": "tinh-diem-9x9",
+      "title": "17. Win by half a point",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Before you pass, check for gaps, captures and neutral points. Count these positions under the app’s area rules. Assume both players pass at the position you are counting, with no further invasions or captures."
+        },
+        {
+          "type": "diagram",
+          "example": "sealGap",
+          "title": "Close the boundary first",
+          "notes": [
+            "The empty area on the left touches White through a single gap. Which black move would enclose all three left columns?",
+            "Black has 13 stones and 27 empty points. E5 still touches both colors. Take that neutral point as White.",
+            "Black has 40. White has 14 stones and 27 empty points, for 41 before komi. Adding 7.5 gives White 48.5, a lead of 8.5."
+          ],
+          "alternatives": {
+            "0": {
+              "E5": "E5 adds one point, but White can enter at D3. Follow the empty path from C3 to E3 and close it first.",
+              "A1": "A1 leaves the gap open. Trace the boundary next to the white stones."
+            }
+          }
+        },
+        {
+          "type": "diagram",
+          "example": "halfPoint",
+          "title": "Pass or take the last point?",
+          "notes": [
+            "In this new position Black has just passed. Black has 44 points and White has 36 plus 7.5. White would lose by 0.5 by passing. Can you reverse the result?",
+            "White gains one point at E5 and now has 37 + 7.5 = 44.5 against Black’s 44. If both pass now, White wins by half a point."
+          ],
+          "alternatives": {
+            "0": {
+              "J1": "J1 already counts for White. Replacing an enclosed point with a white stone leaves White on 43.5.",
+              "G5": "G5 is already inside White’s boundary. Find the empty point touching both colors."
+            }
+          }
+        },
+        {
+          "type": "check",
+          "title": "Why did the earlier pass stop counting?",
+          "text": "Playing a stone breaks the sequence. The app waits for two consecutive passes, then counts all stones still on the board. Fill valuable neutral points and capture any dead stones first."
+        }
+      ],
+      "chapters": [
+        1
       ]
     }
   ],
