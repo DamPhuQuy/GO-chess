@@ -1336,7 +1336,8 @@ h3 {
   gap: clamp(32px, 5vw, 76px);
 }
 
-.chapter-menu select {
+.chapter-menu select,
+.docs-toc select {
   display: none;
   width: 100%;
   min-height: 46px;
@@ -1424,11 +1425,76 @@ h3 {
   color: #e8c982;
 }
 
-.variation-controls {
+.variation-controls,
+.guide-actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px 18px;
+}
+
+.guide-actions {
+  margin-top: 18px;
+}
+
+.guide-example {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px clamp(24px, 3vw, 38px);
+  margin: 28px 0;
+  padding-block: 24px;
+  border-block: 1px solid var(--line);
+}
+
+@container (max-width: 650px) {
+  .guide-example {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .guide-example > div {
+    width: min(100%, 410px);
+    justify-self: center;
+  }
+}
+
+.guide-example + .guide-example {
+  border-top: none;
+  margin-top: -28px;
+}
+
+.guide-example strong,
+.guide-example .exercise-feedback,
+.guide-check summary {
+  color: #e8c982;
+}
+
+.guide-example p,
+.guide-check p {
+  margin: 8px 0 16px;
+  color: #e1ddd5;
+}
+
+.guide-check {
+  margin-block: 24px;
+  padding-block: 12px;
+  border-block: 1px solid var(--line);
+}
+
+.guide-check summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 8px 0;
+}
+
+.guide-practice {
+  display: grid;
+  justify-items: start;
+  margin-top: 28px;
+}
+
+.guide-practice .text-link {
+  text-align: left;
 }
 
 .chapter-pager {
@@ -1586,17 +1652,15 @@ h3 {
 }
 
 .docs-layout {
-  margin-top: 52px;
+  margin-top: 38px;
   display: grid;
-  grid-template-columns: minmax(190px, 240px) minmax(0, 770px);
+  grid-template-columns: minmax(215px, 285px) minmax(0, 800px);
   align-items: start;
   gap: clamp(36px, 6vw, 80px);
 }
 
 .docs-toc {
   min-width: 0;
-  padding: 18px 0 18px 22px;
-  border-left: 1px solid rgba(201, 164, 90, 0.42);
 }
 
 .docs-toc .eyebrow {
@@ -1604,10 +1668,24 @@ h3 {
   color: var(--muted);
 }
 
+.docs-topics summary {
+  padding: 10px 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.docs-topics details[open] summary {
+  color: #e8c982;
+}
+
+.docs-topics > a {
+  margin-top: 10px;
+}
+
 .docs-toc ol {
   margin: 0;
-  padding-left: 20px;
-  color: var(--muted);
+  list-style: none;
+  padding: 0;
 }
 
 .docs-toc li {
@@ -1616,7 +1694,21 @@ h3 {
   line-height: 1.45;
 }
 
-.docs-toc a,
+.docs-toc a {
+  display: block;
+  padding: 5px 12px;
+  color: var(--muted);
+  text-decoration: none;
+  border-left: 2px solid var(--line);
+}
+
+.docs-toc a[aria-current],
+.docs-toc a:hover {
+  color: var(--text);
+  border-color: var(--accent);
+  background: var(--surface);
+}
+
 .source-list a {
   color: #e8c982;
   text-decoration-color: rgba(232, 201, 130, 0.42);
@@ -1624,24 +1716,28 @@ h3 {
   transition: text-decoration-color 150ms ease;
 }
 
-.docs-toc a:hover,
 .source-list a:hover {
   text-decoration-color: currentColor;
 }
 
 .docs-article {
   min-width: 0;
+  container-type: inline-size;
 }
 
 .guide-section {
-  padding: 32px 0 38px;
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  padding-bottom: 32px;
   scroll-margin-top: 24px;
 }
 
-.guide-section:first-child {
-  padding-top: 0;
-  border-top: 0;
+.guide-section:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+}
+
+.guide-section > h3,
+.guide-section > .guide-list + p {
+  margin-top: 24px;
 }
 
 .guide-section h2 {
@@ -1692,8 +1788,8 @@ h3 {
 .guide-callout {
   margin: 22px 0;
   padding: 20px 22px;
-  border-left: 3px solid var(--accent);
-  border-radius: 0 var(--radius) var(--radius) 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
   background: var(--surface);
 }
 
@@ -1929,11 +2025,15 @@ h3 {
 
   .docs-layout {
     grid-template-columns: minmax(0, 1fr);
-    gap: 38px;
+    gap: 24px;
   }
 
-  .docs-toc {
-    padding: 0 0 0 18px;
+  .docs-topics {
+    display: none;
+  }
+
+  .docs-toc select {
+    display: block;
   }
 
   .rule-profile-grid {
@@ -2108,10 +2208,6 @@ h3 {
 
   .docs-layout {
     margin-top: 38px;
-  }
-
-  .guide-section {
-    padding: 26px 0 30px;
   }
 
   .guide-section h2 {

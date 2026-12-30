@@ -1,302 +1,694 @@
 {
-  "version": "1.0.0",
-  "title": "Cẩm nang cờ vây",
-  "introduction": "Cờ vây là trò chơi chiến lược dành cho hai người. Mỗi nước đi đặt một quân lên giao điểm để mở rộng ảnh hưởng, giữ nhóm quân sống và kiểm soát phần bàn cờ. Cẩm nang này trình bày luật nền tảng cùng những khái niệm cần để bắt đầu một ván; cuối trang có nguồn để đọc sâu hơn.",
+  "version": "1.1.0",
+  "title": "How to play Go",
+  "introduction": "Start with three moves on a 9×9 board. Learn to save a group, finish a game and check the score. Then try the same ideas on 19×19.",
   "ruleProfile": {
     "boardSizes": [
       9,
       19
     ],
-    "firstPlayer": "Đen đi trước; ứng dụng hiện cho người chơi cầm Đen và máy cầm Trắng.",
-    "koRule": "Ko đơn giản: không được lập tức tái tạo lại thế bàn ngay trước nước đi của đối thủ.",
-    "scoring": "Tính điểm diện tích: quân còn trên bàn và vùng giao điểm trống được một màu bao quanh.",
-    "whiteKomi": "Ứng dụng cộng 7,5 điểm cho Trắng; mức komi khác nhau giữa các giải và bộ luật.",
-    "endgameLimitation": "Ứng dụng chưa có màn hình đánh dấu nhóm chết để phân xử. Trước khi bỏ lượt kết thúc ván, hãy bắt những nhóm bạn và máy đều đồng ý là đã chết."
+    "firstPlayer": "Black plays first. You play Black against the computer. In a two-player game, the host plays Black and the guest plays White.",
+    "koRule": "Under the simple ko rule, you can’t immediately restore the board position from just before your opponent’s last move.",
+    "scoring": "Area scoring counts your stones on the board and the empty points surrounded by your color alone.",
+    "whiteKomi": "White gets 7.5 extra points here. Komi varies by tournament and ruleset.",
+    "endgameLimitation": "The app scores the game immediately after two consecutive passes. Capture dead groups before you pass. Every stone left on the board counts."
   },
   "sections": [
     {
       "id": "muc-tieu-va-ban-co",
-      "title": "1. Mục tiêu và bàn cờ",
+      "title": "1. Read the board and play your first stone",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Hai người lần lượt đặt quân Đen và Trắng lên các giao điểm của lưới. Quân đã đặt không di chuyển; quân bị bắt mới rời bàn. Người chơi cố tạo vùng ảnh hưởng và đất, đồng thời ngăn nhóm quân của mình bị bắt."
+          "text": "Two players take turns placing black and white stones. Put a stone where two lines cross, including at an edge or corner. Black goes first here. Each stone stays on its point until captured."
+        },
+        {
+          "type": "diagram",
+          "example": "opening",
+          "title": "Try three moves",
+          "notes": [
+            "Find C7. Count three columns from the left and seven rows from the bottom. Tap there as Black or use the arrows and Enter. This is a practice board.",
+            "The red dot marks the last move. The four green dots are empty neighbors. Now play White at G3.",
+            "White has room in the opposite corner. Try Black at E5, the center.",
+            "The black stones can support each other, but they do not touch. Each can still be captured separately."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "How to win"
+        },
+        {
+          "type": "paragraph",
+          "text": "Control more of the board. Here each stone you keep scores one point. Each empty point in a region touching only your color also scores one. White gets 7.5 extra points, called komi, to balance Black’s first move. Capturing helps by removing stones and opening space."
         },
         {
           "type": "list",
           "items": [
-            "Bàn 19×19 là kích thước chuẩn thường thấy trong cờ vây; mỗi giao điểm là một điểm có thể đi.",
-            "Bàn 9×9 dùng cùng các quy tắc cốt lõi nhưng ván thường ngắn hơn và giao tranh đến sớm hơn.",
-            "Đường kẻ chéo chỉ giúp nhìn thế bàn; hai quân chạm nhau theo đường chéo không tạo thành một nhóm nối liền."
+            "A1 is the lower left. Columns run from left to right and skip I. The upper right is J9 on 9×9 and T19 on 19×19.",
+            "The small printed dots are star points. They help you find your way and give no bonus. A 9×9 board has 81 playable points. A standard 19×19 board has 361."
           ]
+        },
+        {
+          "type": "check",
+          "title": "Is the point just to the right of H3 called I3?",
+          "text": "It is J3. This coordinate system skips I to avoid confusion with the number 1."
         }
+      ],
+      "chapters": [
+        1
       ]
     },
     {
       "id": "bat-dau-va-luot-di",
-      "title": "2. Bắt đầu và một lượt đi",
+      "title": "2. Take turns and make a capture",
       "blocks": [
         {
-          "type": "steps",
-          "items": [
-            "Đen đi trước, sau đó hai bên thay phiên nhau.",
-            "Đặt một quân vào giao điểm đang trống. Quân nằm yên ở đó cho đến khi bị bắt.",
-            "Nếu không muốn hoặc không thể đi một nước có ích, người chơi có thể bỏ lượt. Hai lượt bỏ liên tiếp kết thúc ván trong ứng dụng này."
+          "type": "paragraph",
+          "text": "On your turn you can place one stone on a legal empty point or pass. A pass gives the turn to the other player. Two passes in a row end the game here. Resigning gives the other player the win."
+        },
+        {
+          "type": "diagram",
+          "example": "corner",
+          "title": "A corner capture in three turns",
+          "notes": [
+            "Play Black at A2, just above the lower left corner.",
+            "Play White at A1. This is a legal experiment even though it puts White in danger.",
+            "White has only one empty neighbor, B1. Play Black there. Watch what happens to A1.",
+            "A1 is empty again. Black took White’s last liberty and removed the stone. The green dots mark B1’s liberties. A2 and B1 touch only diagonally."
           ]
         },
         {
-          "type": "paragraph",
-          "text": "Một nước đi có thể vừa đặt quân, vừa nối nhóm, tạo thêm khí, bắt quân đối phương hoặc tranh một vùng đất. Trước khi đi, hãy kiểm tra xem nhóm quân mới có còn khí hay có bắt được quân đối phương để mở khí hay không."
+          "type": "heading",
+          "text": "On a physical board"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Choose a size, colors, rules, komi and any time limit before starting. Start even on an empty board. Agree on any handicap separately.",
+            "Place one stone, remove any captured stones and keep them aside. With a clock, finish the move before pressing your button. Wait for the reply.",
+            "Say “pass” clearly. Leave the board intact until both players have checked the result. Ask the referee if a tournament ruling is needed."
+          ]
+        },
+        {
+          "type": "check",
+          "title": "If White passes and Black plays a stone, does the game end?",
+          "text": "Play continues. Placing a stone breaks the run of passes. White is next."
         }
+      ],
+      "chapters": [
+        1
       ]
     },
     {
       "id": "nhom-khi-va-atari",
-      "title": "3. Nhóm quân, khí và atari",
+      "title": "3. Groups, liberties and atari",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Các quân cùng màu nối với nhau theo chiều ngang hoặc dọc tạo thành một nhóm. Những giao điểm trống kề ngang/dọc với một quân hoặc nhóm là khí của nhóm đó. Giao điểm chéo không phải khí."
+          "text": "Trace a path through stones of one color, one step up, down, left or right at a time. All stones you can reach form one connected group, also called a chain. Diagonal neighbors need a connecting path. Even a single stone is a group."
         },
         {
-          "type": "list",
-          "items": [
-            "Một quân ở giữa bàn có tối đa bốn khí nếu xung quanh đều trống; quân trên cạnh và ở góc có ít hướng thoát hơn.",
-            "Khi một nhóm chỉ còn một khí, nhóm đang bị atari. Đối thủ có thể bắt nhóm ở lượt kế tiếp nếu khí cuối bị lấp.",
-            "Khi bị atari, có thể nối thêm quân, chạy ra vùng trống hoặc bắt nhóm đang uy hiếp nếu nước bắt hợp lệ."
+          "type": "paragraph",
+          "text": "A liberty is an empty point directly beside the group along a line. Count each distinct point once, even if two stones touch it. On an otherwise empty board a single stone has four liberties in the center, three on an edge and two in a corner. A group with just one liberty is in atari."
+        },
+        {
+          "type": "diagram",
+          "example": "escape",
+          "title": "Save E6 and E5",
+          "notes": [
+            "Follow the black pair. Only one adjacent point is empty. Can you extend there before White takes it?",
+            "The pair has become a chain of three. The green dots at D4, F4 and E3 are its three liberties. E5 is occupied and cannot be a liberty."
           ]
         },
         {
           "type": "callout",
-          "title": "Mẹo kiểm tra",
-          "text": "Đếm khí của cả nhóm nối liền, không chỉ của quân vừa đặt. Nước đi đường chéo thường không cứu được một nhóm đang atari."
+          "title": "When your group has one liberty",
+          "text": "Try extending, connecting to safety or capturing the stones that threaten you. Count again after the reply. Sometimes saving one stone would cost a larger group."
+        },
+        {
+          "type": "check",
+          "title": "How many liberties do two horizontally adjacent center stones of the same color have on an otherwise empty board?",
+          "text": "Six. Each stone touches the other stone and three distinct empty points."
         }
+      ],
+      "chapters": [
+        1,
+        7
       ]
     },
     {
       "id": "bat-quan",
-      "title": "4. Bắt quân",
+      "title": "4. Capture one group or several",
       "blocks": [
-        {
-          "type": "paragraph",
-          "text": "Một nhóm bị bắt khi sau nước đi hợp lệ nó không còn khí nào. Tất cả quân trong nhóm được nhấc khỏi bàn cùng lúc; các giao điểm vừa mở có thể trở thành khí hoặc đất."
-        },
         {
           "type": "steps",
           "items": [
-            "Tìm nhóm đối phương nối với giao điểm bạn định đặt.",
-            "Tính các khí còn lại sau khi đặt quân và áp dụng mọi nước bắt xảy ra.",
-            "Nếu nhóm đối phương hết khí, gỡ toàn bộ nhóm đó khỏi bàn và tăng số quân bắt được."
+            "Put your stone on an empty point. Look at each opposing group touching that stone horizontally or vertically.",
+            "Remove every opposing group with zero liberties. A single move can take several groups.",
+            "Now check your own group. It needs at least one liberty after the captures. Also check the ko rule in the next topic."
           ]
         },
         {
-          "type": "paragraph",
-          "text": "Bắt một nhóm có thể tạo ra khí mới cho nhóm của bạn. Vì vậy một điểm trông như tự sát vẫn có thể là nước hợp lệ nếu nó bắt đối phương và nhóm của bạn có khí sau khi bắt."
+          "type": "diagram",
+          "example": "doubleAtari",
+          "title": "Threaten two groups at once",
+          "notes": [
+            "Find the empty point shared by the white stone at C4 and the pair D5–E5. Black can put both groups in atari.",
+            "White’s C4 now has only C3. The pair has only E4. As White, save the pair by playing at E4.",
+            "The pair is connected to F4. Take the last liberty of C4 as Black.",
+            "Black captured one stone. If White had played C3 instead, Black could have taken both D5 and E5 by playing E4."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "A race for liberties",
+          "text": "When neither group can run, count separate outside liberties and shared liberties. Try filling the opponent’s outside liberties first. Check each reply for captures, eyes or a ko before trusting the count."
+        },
+        {
+          "type": "check",
+          "title": "Do you have to answer every atari?",
+          "text": "No. Compare the loss with what you could gain elsewhere. A deliberate sacrifice can keep a larger group safe."
         }
+      ],
+      "chapters": [
+        2,
+        5,
+        9
       ]
     },
     {
       "id": "luat-nuoc-di",
-      "title": "5. Nước đi hợp lệ, tự sát và ko",
+      "title": "5. Illegal moves, suicide and ko",
       "blocks": [
         {
-          "type": "list",
-          "items": [
-            "Không đặt quân ngoài bàn hoặc lên giao điểm đã có quân.",
-            "Không tự sát: không được đặt quân khiến nhóm mình hết khí, trừ trường hợp nước đó bắt quân và mở được khí.",
-            "Không được tái tạo tức thì thế bàn ngay trước nước đi của đối thủ. Quy tắc này ngăn vòng bắt lại vô hạn gọi là ko.",
-            "Nước bỏ lượt và đầu hàng được hỗ trợ trong ứng dụng. Nước đi không hợp lệ bị từ chối và không đổi bàn hay lượt."
+          "type": "paragraph",
+          "text": "When placing a stone, choose an empty point on the board. Check captures first. If your new group would still have no liberties, that is suicide and is forbidden here. A move into a surrounded point can be legal if it captures stones and opens a liberty."
+        },
+        {
+          "type": "diagram",
+          "example": "ko",
+          "title": "Why can’t White take back at D9?",
+          "notes": [
+            "Black to play. Take the single white stone at D9 by playing E9. The captures are checked before Black’s liberties.",
+            "Try D9 as White. The board would look exactly as it did before Black played E9. Simple ko forbids that immediate return. Now try G4.",
+            "White played elsewhere. For this example, play Black at D4. These two moves illustrate the rule, without evaluating the threat.",
+            "The position has changed. Try White at D9 again.",
+            "White takes E9. Try E9 as Black. Now the same prohibition applies to Black."
           ]
         },
         {
+          "type": "paragraph",
+          "text": "In a real ko fight, look for a move elsewhere that threatens a loss large enough to invite a reply. Your opponent may ignore it and settle the ko. Compare those trades before committing. You can also abandon the fight."
+        },
+        {
           "type": "callout",
-          "title": "Ko có nhiều biến thể",
-          "text": "Ứng dụng hiện cấm lặp lại ngay thế bàn trước đó. Một số bộ luật, trong đó có AGA, dùng super-ko để cấm lặp thế bàn rộng hơn trong lịch sử ván. Nếu chơi giải, hãy theo bộ luật của giải."
+          "title": "Ko or snapback?",
+          "text": "Compare the entire board. In the chapter 9 exercise, White H9 takes one stone and Black H8 immediately takes eight. The board is different, so this snapback is legal. This app checks only immediate repetition. Some rulesets also forbid longer cycles by superko."
+        },
+        {
+          "type": "check",
+          "title": "Is a legal move always a good move?",
+          "text": "No. In chapter 9, J9 is suicide, A1 is legal but misses the race, and J6 closes White’s escape."
         }
+      ],
+      "chapters": [
+        10,
+        9
       ]
     },
     {
       "id": "song-chet-va-seki",
-      "title": "6. Sống, chết, mắt và seki",
+      "title": "6. Two eyes, false eyes and mutual life",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Mục tiêu không phải giữ mọi quân bằng mọi giá. Một nhóm sống nếu đối thủ không thể bắt nó trong khi tuân thủ luật. Hai mắt thật là cách phổ biến để một nhóm rộng sống chắc: đối thủ không thể lấp cả hai điểm mắt mà không tự sát."
+          "text": "A group is alive if it can avoid capture even when the opponent plays first and makes the strongest moves. It is dead if it cannot avoid capture even with the next move. If the next move decides its fate, it is unsettled. Check whether the group you are studying can run, connect to safety or make eyes."
         },
         {
-          "type": "list",
-          "items": [
-            "Mắt là vùng trống được nhóm mình bao quanh. Mắt giả có thể bị đối thủ chia cắt hoặc bắt; đừng chỉ đếm hình dạng bề ngoài.",
-            "Seki là thế sống chung: hai bên cùng giữ các khí chung và không thể bắt nhau trước mà không làm nhóm mình nguy hiểm.",
-            "Nhóm ít khí có thể bị bao vây dù vẫn còn trên bàn. Hãy đọc xem đối thủ có thể tạo thêm khí hay làm mắt trước khi kết luận nhóm đã sống."
+          "type": "diagram",
+          "example": "eyes",
+          "title": "Split the space into two eyes",
+          "notes": [
+            "An eye is space enclosed by your stones. In the top right, Black can divide the three empty points into two separate eyes. Where?",
+            "H9 makes two true eyes at G9 and J9. Try either as White. The other eye remains a liberty, so White captures nothing and the move is suicide."
           ]
         },
         {
-          "type": "callout",
-          "title": "Phân xử cuối ván",
-          "text": "Trong cờ vây tiêu chuẩn, hai bên cần thống nhất nhóm nào đã chết. Ứng dụng chưa có thao tác đánh dấu nhóm chết; hãy chơi tiếp để bắt nhóm đó trước khi cả hai bỏ lượt."
+          "type": "paragraph",
+          "text": "Two secure, separate eyes in one connected group are enough for life. A large empty space can still be invaded or divided. Test whether its boundary can be cut or captured before calling it an eye."
+        },
+        {
+          "type": "diagram",
+          "example": "falseEye",
+          "title": "A false eye at A9",
+          "notes": [
+            "Black A8 and B9 touch only diagonally. Can White play inside the apparent eye at A9? Count each black stone’s liberties.",
+            "White A9 captures both stones. Each had A9 as its only liberty. A8 and B9 now give White two liberties."
+          ]
+        },
+        {
+          "type": "diagram",
+          "example": "seki",
+          "title": "Leave these two points alone",
+          "notes": [
+            "The white chain at A9 and black chain at C9 share their only liberties, B9 and C8. Try Black B9 to see the danger.",
+            "Black has taken one liberty away from both groups. Play White at C8.",
+            "White captures five stones. If White had started at B9, Black C8 would have taken six. Both can live by leaving the shared liberties open. This is seki."
+          ]
+        },
+        {
+          "type": "check",
+          "title": "Can a group live without two eyes of its own?",
+          "text": "Yes. In this seki neither side can safely start the capture. Shared empty points touching both colors score zero here."
         }
+      ],
+      "chapters": [
+        3,
+        6,
+        9
       ]
     },
     {
       "id": "ket-thuc-va-tinh-diem",
-      "title": "7. Kết thúc ván và tính điểm",
+      "title": "7. Finish a game and check the score",
       "blocks": [
+        {
+          "type": "heading",
+          "text": "Before the second pass"
+        },
         {
           "type": "steps",
           "items": [
-            "Khi không còn nước có ích, hai người bỏ lượt liên tiếp để kết thúc.",
-            "Thỏa thuận về nhóm chết và loại bỏ chúng theo bộ luật đang chơi; nếu bất đồng, ván cần được chơi tiếp hoặc theo thủ tục của bộ luật đó.",
-            "Đếm điểm theo cách tính của bộ luật. Trong ứng dụng, mỗi quân còn trên bàn và mỗi giao điểm trống chỉ giáp một màu được tính cho màu đó.",
-            "Cộng 7,5 điểm komi cho Trắng trong ứng dụng rồi so tổng điểm. Điểm bằng nhau là hòa."
+            "Resolve unsettled groups and close gaps in your boundaries. Take safe neutral points if they add area. Leave shared liberties in seki alone.",
+            "Capture opposing dead groups on the board. This app leaves every remaining stone in place, even one that cannot live. There is no dead-stone marking step.",
+            "Pass when you see no useful move left anywhere on the board. Two consecutive passes score the position immediately. If the other player passed first, “Pass and score” is final."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Count by area in this app"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Give each stone on the board one point. Do not add captured stones again.",
+            "Trace each connected empty region up, down, left and right. Inspect its entire boundary. If it touches stones of just one color, give that color every point in the region. The board edge adds no color.",
+            "A region touching both colors or neither is neutral. Add 7.5 komi to White. The larger total wins. A tie is impossible here because only White has a half point."
+          ]
+        },
+        {
+          "type": "diagram",
+          "example": "score",
+          "title": "Count this 66-turn game",
+          "notes": [
+            "Try counting before showing territory. Black captured 16 stones and White captured 3. Find the two empty points that score for neither side.",
+            "Squares show empty points by owner. H9 and J9 form one region bordering both colors, marked ×. Black has 28 stones + 31 empty points = 59. White has 16 + 4 + 7.5 komi = 27.5. Black wins by 31.5."
           ]
         },
         {
           "type": "paragraph",
-          "text": "Các vùng trống giáp cả Đen lẫn Trắng là điểm trung lập và không cộng cho bên nào. Komi bù lợi thế đi trước của Đen; con số cụ thể thay đổi tùy giải và bộ luật."
+          "text": "The players passed with points still available. Black H9 followed by White J9 would add one point each. Black would still win by 31.5."
+        },
+        {
+          "type": "check",
+          "title": "How can you tell if you missed a point?",
+          "text": "Before komi, the two areas plus neutral points must cover the board. Here 59 + 20 + 2 = 81. You still need to check who controls each region."
+        },
+        {
+          "type": "diagram",
+          "example": "beforePassing",
+          "title": "White just passed. Should Black pass too?",
+          "notes": [
+            "In this game against the computer, “Pass and score” gives Black 79 and White 8.5. The app counts the white stone at C9 and leaves its last liberty neutral. Find the capture for Black.",
+            "Black C8 captures C9. If both players now pass, Black has 42 stones and 39 empty points for a total of 81. White has only 7.5 komi. Black gained two points of area and White lost one."
+          ]
         },
         {
           "type": "callout",
-          "title": "Tính điểm khác nhau theo luật",
-          "text": "Ứng dụng dùng tính điểm diện tích (quân trên bàn + vùng trống được kiểm soát). Luật Nhật thường đếm đất và quân bắt; AGA dùng một hệ tính diện tích có thủ tục riêng để hai bên có số nước đi bằng nhau. Đừng trộn cách đếm giữa các bộ luật."
+          "title": "Why a single stone can score 81",
+          "text": "If Black plays E5 on an empty 9×9 board and both players pass, all 80 empty points form one region touching only Black. That is 81 to 7.5. The score reflects an early stop. White could still have played almost anywhere."
+        },
+        {
+          "type": "heading",
+          "text": "When you play elsewhere"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Agree on the rules before starting. Under Japanese rules, players confirm which stones are dead, then count territory and prisoners. Live stones themselves are not points. Disputes and seki have specific procedures.",
+            "AGA rules use territory counting by default and allow area counting by agreement. They include pass stones, a final turn for White and a superko rule. A disagreement about dead stones can lead to resumed play.",
+            "For a friendly game without a referee, you can agree to use this app’s method. Play out disputed captures before the final passes. Count once together and confirm the result before clearing the board."
+          ]
         }
+      ],
+      "chapters": [
+        14,
+        9
       ]
     },
     {
       "id": "choi-trong-ung-dung",
-      "title": "8. Chơi một ván trong ứng dụng",
+      "title": "8. Play the computer or invite a friend",
       "blocks": [
+        {
+          "type": "heading",
+          "text": "First game against the computer"
+        },
         {
           "type": "steps",
           "items": [
-            "Chọn bàn 9×9 để chơi nhanh hoặc 19×19 cho bàn tiêu chuẩn.",
-            "Bạn cầm Đen và đi trước bằng cách nhấn một giao điểm trống. Máy trả lời sau mỗi nước hợp lệ.",
-            "Dùng Bỏ lượt khi chưa muốn đi; hai lượt bỏ liên tiếp kết thúc ván. Dùng Đầu hàng để nhường ván.",
-            "Bảng bên cạnh cho biết lượt đi, số quân bắt và kết quả. Nếu nước đi phạm luật, thông báo lỗi xuất hiện và bàn cờ giữ nguyên."
+            "Open Play. Choose Computer, 9×9 and Beginner. Select “Start 9×9 game”. You play Black. No account is needed.",
+            "Try C7. While a faint stone is visible, the move is pending. Wait for the reply. Check the red dot, the last coordinate and any captures. Illegal moves leave the board unchanged.",
+            "Check which groups need help before each turn. Close boundaries, capture dead groups and pass when ready. After two passes, use “Show territory” to check each region."
           ]
         },
         {
-          "type": "callout",
-          "title": "Giới hạn đối thủ máy",
-          "text": "Máy dùng heuristic cơ bản để chọn nước hợp lệ và ưu tiên bắt quân hoặc tạo vị trí an toàn. Máy phù hợp để thử luồng chơi, không thay thế engine cờ vây chuyên nghiệp hay đối thủ có cấp độ xếp hạng."
+          "type": "paragraph",
+          "text": "Higher difficulty settings give KataGo more search visits. The turn panel identifies the backup engine if KataGo is unavailable. This does not change the rules."
+        },
+        {
+          "type": "heading",
+          "text": "Two players, two accounts"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Each player opens Play on a separate device or browser profile. Tabs in one profile share a login. Choose Player and sign in. To register, select “New here? Sign up”.",
+            "Use 3–32 letters A–Z or a–z, digits, underscores or hyphens for the username, such as dat_01. Use a password of 6–128 characters, limited to 72 UTF-8 bytes.",
+            "The host chooses Player, a room type and a board size, then starts the game as Black. A private room needs its own password. Use “Copy code” or copy the six digits manually. Share the invite code and, if required, the room password. Keep account passwords private.",
+            "The second player opens “Join with an invite code” below the start button, enters the code and room password if needed, then chooses “Join room”. White waits for Black. The host can cancel before White joins."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Controls and returning to a game"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Tap an intersection to play. With “Confirm taps”, check the ring and coordinate first. Tap another point to correct it, confirm below the board or cancel. This is on by default on small or touch screens for 19×19.",
+            "Press Tab to reach the board. Use arrows to move, Home or End for the ends of a row, and Ctrl with Home or End for opposite corners. Enter or Space plays immediately. Escape cancels a pending selection.",
+            "“Back to setup” leaves a game open. A guest can use “Resume guest game” in the same tab. Closing the tab or replacing this game can lose the guest link. Sign in before starting to keep future games in Game history.",
+            "A player who leaves has not resigned. Use Game history to resume. Once both players have joined, either can choose “Resign” and confirm, even while waiting. “Keep playing” cancels the request."
+          ]
+        },
+        {
+          "type": "check",
+          "title": "The board is reconnecting. Should you play the move again?",
+          "text": "Wait for the board to refresh. Check the account, color, last move and turn before trying again."
         }
+      ],
+      "chapters": [
+        1,
+        10
       ]
     },
     {
       "id": "chien-luoc-khai-cuoc",
-      "title": "9. Khai cuộc: góc, biên, trung tâm",
+      "title": "9. Open on 9×9 and move up to 19×19",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Ở khai cuộc, mục tiêu là tạo vùng ảnh hưởng hiệu quả. Góc có hai cạnh bàn làm ranh giới sẵn, biên có một cạnh, còn trung tâm cần nhiều quân hơn để khép đất."
+          "text": "Two board edges help surround a corner, one helps along a side, and none help in the center. Surrounding just one empty point takes two stones in a corner, three along a side and four in the center. This is why corners often come first."
+        },
+        {
+          "type": "diagram",
+          "example": "extension",
+          "title": "Give your stones room",
+          "notes": [
+            "F7 is on the third line from the top. Extend to the left on the same line, with two empty points in between.",
+            "C7 leaves D7 and E7 open. This gives Black room along the side. The stones can still be separated, so check whether a cut is dangerous."
+          ]
         },
         {
           "type": "list",
           "items": [
-            "Thường bắt đầu ở góc, sau đó mở rộng dọc biên và tranh trung tâm.",
-            "Nước cách biên vài đường thường cân bằng giữa tạo đất và giữ không gian phát triển; sát biên quá dễ bị bó hẹp, quá xa khó khép đất.",
-            "Các điểm cách nhau vừa đủ giúp một quân che chở vùng rộng. Nếu đối thủ xâm nhập, củng cố chỗ yếu trước khi mở rộng thêm.",
-            "Không cần nối mọi quân. Mối nối xa có thể vẫn vững, nhưng phải đọc khả năng đối thủ cắt và bắt từng nhóm."
+            "On 9×9, try C7 or E5 and watch the reply. The center is close to every corner. A fight can spread across the board in a few turns.",
+            "On 19×19, look for open corners such as D16 or Q4. The third line often secures territory. The fourth line helps develop outward. Once the corners are occupied, compare extensions along the sides.",
+            "A joseki is a familiar local exchange. Check whether its final direction helps your other stones. A locally even exchange may favor one side across the whole board."
           ]
+        },
+        {
+          "type": "check",
+          "title": "An open corner or a large group in atari?",
+          "text": "Read the capture first. An urgent move may save more than the open corner is worth. “Corners first” is a starting idea, not a rule."
         }
+      ],
+      "chapters": [
+        4,
+        12,
+        16,
+        17
       ]
     },
     {
       "id": "trung-cuoc-va-giao-tranh",
-      "title": "10. Trung cuộc và giao tranh",
+      "title": "10. Choose a plan in the middlegame",
       "blocks": [
         {
-          "type": "list",
+          "type": "heading",
+          "text": "A routine before each move"
+        },
+        {
+          "type": "steps",
           "items": [
-            "Bảo vệ nhóm yếu trước: đếm khí, tìm đường chạy, đường nối và khả năng tạo mắt.",
-            "Cắt khi có thể cô lập nhóm đối thủ; nối khi việc bị cắt sẽ khiến nhóm mình chết hoặc mất nhiều điểm.",
-            "Xâm nhập vùng đối thủ khi còn chỗ sống hoặc nối ra ngoài. Nếu không thể sống trọn, đôi khi mục tiêu là giảm đất hoặc tạo ảnh hưởng cho nhóm khác.",
-            "Không cần bắt mọi quân. Một nhóm đối phương nhỏ, yếu nhưng có thể sống đôi khi không đáng để đổi lấy việc nhóm lớn của mình bị bắt.",
-            "Đổi quân lấy đất, khí hoặc quyền đi trước là một phần bình thường của ván cờ."
+            "What changed? Check the last move for an atari, a cut, a threat to an eye or an escape.",
+            "Which group is weakest? Check both colors. Count liberties, then look for ways to connect, make eyes or run.",
+            "Choose two candidate moves. For each, imagine the strongest reply and your answer. Compare territory, safety and who gets to play elsewhere first."
           ]
+        },
+        {
+          "type": "diagram",
+          "example": "bamboo",
+          "title": "Connect without filling every gap",
+          "notes": [
+            "Look at F7 and the pair E5–F5. Try Black E7 to form a bamboo joint with two ways to connect.",
+            "The pairs face each other across E6 and F6. Try cutting at E6 as White.",
+            "Black can still connect through the other point. Where?",
+            "F6 connects both sides. Before trusting this shape elsewhere, check for ataris that could prevent the reply."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Attack with a purpose"
+        },
+        {
+          "type": "paragraph",
+          "text": "An attack can build a wall, seal a boundary or strengthen your own stones even when the target escapes. Invade deep inside a large framework when you can live or escape. If that looks unlikely, reduce it from the outside instead."
+        },
+        {
+          "type": "check",
+          "title": "Should you always chase a weak stone?",
+          "text": "Check where it will run. If the chase drives it toward its friends while leaving your stones split, a quiet connection may be worth more."
         }
+      ],
+      "chapters": [
+        7,
+        8,
+        11,
+        15
       ]
     },
     {
       "id": "chien-thuat-co-ban",
-      "title": "11. Chiến thuật cơ bản",
+      "title": "11. Read a ladder, a net and a ladder breaker",
       "blocks": [
         {
-          "type": "list",
-          "items": [
-            "Atari: đặt nhóm đối thủ còn đúng một khí vào nguy hiểm; chỉ atari khi nước đó tạo lợi thế, vì đối thủ có thể chạy hoặc nối.",
-            "Nối và cắt: nối các nhóm của mình để tăng khí; cắt các liên kết của đối thủ để buộc họ bảo vệ nhiều nhóm.",
-            "Ladder: chuỗi đuổi bắt theo đường chéo. Trước khi bắt đầu, kiểm tra xem đường chạy có chạm quân hỗ trợ hay không.",
-            "Net: chặn nhiều hướng chạy để nhóm đối thủ khó thoát hơn so với đuổi thẳng.",
-            "Ko: nếu bị cấm bắt lại ngay, hãy đi một nước đe dọa đủ lớn ở nơi khác rồi quay lại tranh ko khi luật cho phép.",
-            "Sente và gote: sente là nước buộc đối thủ phải đáp lời; gote là nước sau đó nhường quyền đi. So sánh giá trị nước đi thay vì chỉ phản ứng gần nhất."
+          "type": "paragraph",
+          "text": "Giving atari means playing a move that leaves an opposing group with one liberty. Before you chase, trace the opponent’s escape to the edge or to friendly support. Use the controls to replay each line or try the moves on the board."
+        },
+        {
+          "type": "diagram",
+          "example": "ladder",
+          "title": "Ladder · chase with repeated ataris",
+          "notes": [
+            "White F6 has F7 and G6. Start with Black G6. This example follows White’s attempt to run.",
+            "White can extend at F7.",
+            "White now has F8 and G7. Block F8 as Black.",
+            "White has only G7. Extend there.",
+            "The next pair of liberties is H7 and G8. Take H7.",
+            "White extends to G8.",
+            "Play Black G9 to turn the chase again.",
+            "White runs toward H8.",
+            "H9 and J8 are open. Black can take J8.",
+            "White has only H9.",
+            "White has reached the edge. Take its final liberty at J9.",
+            "Black captures six. White could have stopped adding stones once the loss was clear."
           ]
+        },
+        {
+          "type": "diagram",
+          "example": "net",
+          "title": "Net · close the exits first",
+          "notes": [
+            "Start from the same position. Play Black G7. This leaves two liberties but limits both exits.",
+            "Let White try F7.",
+            "White has F8 and G6. Play Black F8.",
+            "Try the other exit at G6 as White.",
+            "One liberty remains at H6.",
+            "Black captures three in this line. The net worked without a long chase."
+          ]
+        },
+        {
+          "type": "diagram",
+          "example": "breaker",
+          "title": "What changes with a white stone at G8?",
+          "notes": [
+            "Try the same ladder beginning with Black G6. Green dots show the last group’s liberties.",
+            "White extends to F7.",
+            "Try Black F8 again.",
+            "Connect to G8 with White G7.",
+            "White now has three liberties at H7, H8 and G9. Black cannot continue this ladder with one more atari. Check the whole path before starting."
+          ]
+        },
+        {
+          "type": "check",
+          "title": "Must White run every time Black gives atari?",
+          "text": "No. White can sacrifice stones, counterattack or play elsewhere. These sequences show what happens if White follows the chase."
         }
+      ],
+      "chapters": [
+        2,
+        5,
+        9,
+        10
       ]
     },
     {
       "id": "cuoc-tan-va-sai-lam",
-      "title": "12. Tàn cuộc và lỗi thường gặp",
+      "title": "12. Endgame choices and your first full game",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Khi các nhóm đã tương đối sống, hoàn thiện ranh giới và chiếm những điểm trung lập có giá trị. Ở tàn cuộc, vài giao điểm có thể quyết định kết quả; hãy so sánh điểm lớn trước rồi mới tối ưu nước nhỏ."
+          "text": "Once the main groups are safe, compare the boundaries. Imagine playing first in each place, then imagine your opponent playing first. The change in the score margin helps you compare moves. Check whether your opponent must reply to avoid a large loss."
         },
         {
-          "type": "list",
-          "items": [
-            "Đừng đặt quân chỉ để lấp khí của nhóm mình nếu không có lợi ích rõ ràng.",
-            "Đừng cho rằng hai quân chéo nhau đã nối an toàn.",
-            "Đừng bỏ qua nhóm còn một khí hoặc tự cắt đường chạy của quân mình.",
-            "Đừng nối mọi quân theo thói quen; hãy cân bằng an toàn với hiệu quả.",
-            "Đừng bỏ lượt trước khi bắt nhóm chết và thống nhất vùng đất; ứng dụng chưa hỗ trợ đánh dấu nhóm chết ở màn hình kết quả."
+          "type": "diagram",
+          "example": "dame",
+          "title": "A safe neutral point",
+          "notes": [
+            "Both sides have 40 points before komi. One empty point touches both colors. Which move gains Black one point without starting a fight?",
+            "Black E5 gives 41 to 40 before komi. White E5 first would have given 40 to 41. The difference between those outcomes is two points in the margin."
           ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Filling your own secure point usually swaps one empty point for one stone under area scoring. It adds nothing if the boundary stays the same. Preserve both eyes. In topic 6, after Black H9, if White passes and Black fills G9, White J9 takes all seven stones. Leave shared liberties in seki open. A defensive move can still be necessary to stop a cut."
+        },
+        {
+          "type": "heading",
+          "text": "Play without prompts"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Start a 9×9 game. State who plays first, the komi and how the score will be counted. Choose your first point and explain why.",
+            "After each reply, identify the last move and count the liberties of the nearest weak group. Read at least one reply before placing your next stone.",
+            "Before passing, check disputed groups, open borders and safe neutral points. Predict the winner before reading the result. Verify the area total and explain one mistake.",
+            "When you can repeat this unaided, try 19×19. Compare all four corners before each local exchange. Review the first move where your plan failed, even if you won."
+          ]
+        },
+        {
+          "type": "check",
+          "title": "Black has 41 points of area and White has 40. Who wins here?",
+          "text": "White wins by 6.5. Add 7.5 komi to 40 for a total of 47.5, then subtract 41."
         }
+      ],
+      "chapters": [
+        14,
+        17
       ]
     },
     {
       "id": "tu-dien",
-      "title": "13. Từ điển nhanh",
+      "title": "13. Glossary and next steps",
       "blocks": [
+        {
+          "type": "heading",
+          "text": "Reading a position"
+        },
         {
           "type": "list",
           "items": [
-            "Khí: giao điểm trống kề ngang/dọc với một quân hoặc nhóm.",
-            "Atari: trạng thái nhóm chỉ còn một khí.",
-            "Mắt: điểm trống nằm trong nhóm; hai mắt thật thường giúp nhóm sống chắc.",
-            "Ko: thế bắt lại có thể lặp; luật cấm một số kiểu lặp để ván không quay vòng vô hạn.",
-            "Seki: thế sống chung khi hai bên cùng giữ khí chung và không bên nào thể bắt an toàn.",
-            "Komi: điểm bù cho Trắng vì Đen được đi trước.",
-            "Đất: vùng giao điểm trống được một màu kiểm soát theo cách tính điểm đang dùng."
+            "A chain is a set of directly connected stones. Each distinct empty point next to it is a liberty. Atari means just one liberty remains.",
+            "An eye is an enclosed space. A false eye can fail because the surrounding stones can be cut or captured. Seki means mutual life.",
+            "A capturing race is a contest to take the last liberty first. A snapback is an immediate recapture of a larger group after sacrificing a stone.",
+            "Ko can lead to alternating recaptures. Simple ko prevents an immediate return to the previous board. A ko threat invites a reply elsewhere."
           ]
+        },
+        {
+          "type": "heading",
+          "text": "Planning your next move"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Fuseki is the whole-board opening. A joseki is a familiar local sequence. A moyo is a framework with potential to become territory.",
+            "Sente means having the initiative. A sequence ending in gote lets your opponent choose the next area of play. Tenuki means leaving a local position to play elsewhere.",
+            "A ladder (shichō) chases with ataris. A net (geta) seals exits. A ladder breaker is a stone in the path that helps the fleeing group.",
+            "Yose is the endgame. Dame are neutral points between the two sides. Territory here means empty points controlled by one color. Area adds that color’s stones. Komi gives White extra points."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Handicap games outside this app",
+          "text": "When players differ in strength, they may agree to let Black place several handicap stones first. White then plays the first ordinary move. Confirm the setup and komi together. The app starts games on an empty board. Chapter 13 lets you study a nine-stone position."
+        },
+        {
+          "type": "paragraph",
+          "text": "For your next three games, pick one thing to review each time. Find a missed atari, a cut you could have prevented and a point you could have gained before passing. Replay the position and try one alternative."
         }
+      ],
+      "chapters": [
+        8,
+        12,
+        13,
+        16
       ]
     }
   ],
   "sources": [
     {
       "id": "nihonkiin-basics",
-      "title": "Nihon Ki-in — How to Play Go: board, territory, groups, and liberties",
-      "description": "Bài học nhập môn về giao điểm, đặt quân, đất, nhóm nối, bắt quân, atari và khí.",
+      "title": "Nihon Ki-in · The board, groups and liberties",
+      "description": "An introduction to intersections, stone placement, territory, connected groups, captures, atari, and liberties.",
       "url": "https://www.nihonkiin.or.jp/english/howto/howto1.htm"
     },
     {
       "id": "nihonkiin-ko-life-death",
-      "title": "Nihon Ki-in — How to Play Go: forbidden moves, eyes, and ko",
-      "description": "Giải thích điểm cấm, ngoại lệ khi bắt quân, mắt, nhóm sống/chết và ko đơn giản.",
+      "title": "Nihon Ki-in · Captures, eyes and ko",
+      "description": "How illegal moves, capture exceptions, eyes, life and death, and simple ko work.",
       "url": "https://www.nihonkiin.or.jp/english/howto/howto2.htm"
     },
     {
       "id": "nihonkiin-gameflow",
-      "title": "Nihon Ki-in — How to Play Go: opening through endgame",
-      "description": "Ví dụ khai cuộc, trung cuộc, tàn cuộc, xác định nhóm chết và đếm đất.",
+      "title": "Nihon Ki-in · Opening, endgame and handicap",
+      "description": "Examples of opening, middlegame, and endgame play, plus how to identify dead groups and count territory.",
       "url": "https://www.nihonkiin.or.jp/english/howto/howto3.htm"
     },
     {
       "id": "aga-rules",
-      "title": "American Go Association — AGA Rules Win",
-      "description": "Tổng quan về super-ko, tính điểm diện tích và xử lý bất đồng về nhóm chết theo AGA.",
-      "url": "https://usgo.org/content.aspx?club_id=454497\u0026item_id=105706\u0026page_id=5"
+      "title": "American Go Association · Rules overview",
+      "description": "Counting methods, passing, ko and komi under AGA rules.",
+      "url": "https://www.usgo.org/content.aspx?club_id=454497&module_id=563542&page_id=22"
+    },
+    {
+      "id": "bga-rules",
+      "title": "British Go Association · AGA rules summary",
+      "description": "How to handle repeated positions, passing and disputed groups.",
+      "url": "https://www.britgo.org/rules/agasummary.html"
+    },
+    {
+      "id": "bga-game",
+      "title": "British Go Association · An example game",
+      "description": "Follow another game from its opening to the final count.",
+      "url": "https://www.britgo.org/intro/intro3"
+    },
+    {
+      "id": "bga-tournament",
+      "title": "British Go Association · Your first tournament",
+      "description": "Practical advice for clocks, conduct and disputes at a tournament.",
+      "url": "https://britgo.org/tournaments/1st"
     }
   ]
 }

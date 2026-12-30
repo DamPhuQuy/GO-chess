@@ -27,7 +27,7 @@ function docsJSONProxy() {
             console.error("Could not fetch the guide from the backend:", error);
             response.statusCode = 502;
             response.setHeader("Content-Type", "application/json; charset=utf-8");
-            response.end(JSON.stringify({ error: "Không thể kết nối tới máy chủ hướng dẫn." }));
+            response.end(JSON.stringify({ error: "Could not reach the rules server. Try again later." }));
           });
       });
     },

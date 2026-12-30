@@ -1,0 +1,694 @@
+{
+  "version": "1.1.0",
+  "title": "Cẩm nang cờ vây",
+  "introduction": "Thử ba nước trên bàn 9×9. Học cách cứu quân, kết thúc ván và tự tính điểm. Sau đó áp dụng trên bàn 19×19.",
+  "ruleProfile": {
+    "boardSizes": [
+      9,
+      19
+    ],
+    "firstPlayer": "Đen đi trước. Khi đấu máy, bạn cầm Đen. Khi đấu hai người, chủ phòng cầm Đen và người vào phòng cầm Trắng.",
+    "koRule": "Luật ko đơn giản cấm đi một nước đưa bàn cờ về đúng thế ngay trước nước vừa rồi của đối thủ.",
+    "scoring": "Diện tích gồm quân còn trên bàn và các điểm trống trong vùng chỉ giáp một màu.",
+    "whiteKomi": "Trắng được cộng 7,5 điểm. Các giải có thể dùng mức komi khác.",
+    "endgameLimitation": "Ứng dụng tính điểm ngay sau hai lượt bỏ liên tiếp. Hãy bắt các nhóm chết trước khi bỏ lượt vì mọi quân còn trên bàn đều được tính điểm."
+  },
+  "sections": [
+    {
+      "id": "muc-tieu-va-ban-co",
+      "title": "1. Đọc bàn cờ và đặt quân đầu tiên",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Hai người lần lượt đặt quân Đen và Trắng. Đặt quân ở nơi hai đường kẻ giao nhau, kể cả trên biên và trong góc. Trong ứng dụng, Đen đi trước. Quân đã đặt đứng yên cho đến khi bị bắt."
+        },
+        {
+          "type": "diagram",
+          "example": "opening",
+          "title": "Thử ba nước",
+          "notes": [
+            "Tìm C7. Đếm đến cột thứ ba từ trái sang và hàng thứ bảy từ dưới lên. Chạm để đặt quân Đen hoặc dùng phím mũi tên rồi nhấn Enter. Đây là bàn tập.",
+            "Chấm đỏ đánh dấu nước vừa đi. Bốn chấm xanh là các điểm trống kề quân. Giờ đặt quân Trắng ở G3.",
+            "Trắng có chỗ phát triển ở góc đối diện. Thử đặt quân Đen ở E5, chính giữa bàn.",
+            "Hai quân Đen có thể hỗ trợ nhau nhưng chưa nối liền. Từng quân vẫn có thể bị bắt riêng."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Mục tiêu của ván cờ"
+        },
+        {
+          "type": "paragraph",
+          "text": "Giành nhiều diện tích hơn đối thủ. Mỗi quân còn trên bàn được một điểm. Mỗi điểm trống trong vùng chỉ giáp quân của bạn cũng được một điểm. Trắng được cộng 7,5 điểm gọi là komi để bù lợi thế đi trước của Đen. Bắt quân giúp loại bớt quân đối phương và mở thêm không gian."
+        },
+        {
+          "type": "list",
+          "items": [
+            "A1 ở góc dưới trái. Cột tính từ trái sang phải, bỏ qua chữ I. Góc trên phải là J9 trên bàn 9×9 và T19 trên bàn 19×19.",
+            "Các chấm nhỏ in sẵn trên bàn gọi là điểm sao. Chúng giúp định vị và không có điểm thưởng. Bàn 9×9 có 81 giao điểm. Bàn tiêu chuẩn 19×19 có 361 giao điểm."
+          ]
+        },
+        {
+          "type": "check",
+          "title": "Điểm ngay bên phải H3 có phải là I3 không?",
+          "text": "Đó là J3. Hệ tọa độ này bỏ chữ I để tránh nhầm với số 1."
+        }
+      ],
+      "chapters": [
+        1
+      ]
+    },
+    {
+      "id": "bat-dau-va-luot-di",
+      "title": "2. Luân phiên đi và bắt quân đầu tiên",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Đến lượt mình, bạn có thể đặt một quân vào giao điểm trống hợp lệ hoặc bỏ lượt. Bỏ lượt là nhường lượt đi cho đối phương. Tại đây, hai bên bỏ lượt liên tiếp thì ván kết thúc. Đầu hàng nghĩa là nhận thua."
+        },
+        {
+          "type": "diagram",
+          "example": "corner",
+          "title": "Bắt quân ở góc sau ba lượt",
+          "notes": [
+            "Đặt Đen ở A2, ngay phía trên góc dưới trái.",
+            "Đặt Trắng ở A1. Nước thử này hợp lệ dù khiến quân Trắng gặp nguy hiểm.",
+            "Trắng chỉ còn một điểm trống kề bên là B1. Đặt Đen ở đó và quan sát A1.",
+            "A1 lại trống. Đen đã lấp khí cuối và nhấc quân Trắng ra. Chấm xanh đánh dấu khí của B1. A2 và B1 chỉ chạm chéo nhau."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Khi chơi trên bàn thật"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Thống nhất cỡ bàn, màu quân, bộ luật, komi và thời gian nếu có. Ván ngang sức bắt đầu trên bàn trống. Nếu chấp quân, hãy thỏa thuận riêng.",
+            "Đặt một quân, nhấc các quân bị bắt và để riêng. Nếu dùng đồng hồ, hoàn tất nước đi rồi bấm nút của mình. Chờ đối thủ đáp.",
+            "Nói rõ “bỏ lượt”. Giữ nguyên bàn đến khi cả hai đã kiểm tra kết quả. Trong giải đấu, hãy nhờ trọng tài nếu cần phân xử."
+          ]
+        },
+        {
+          "type": "check",
+          "title": "Trắng bỏ lượt rồi Đen đặt quân. Ván đã kết thúc chưa?",
+          "text": "Ván tiếp tục. Nước đặt quân ngắt chuỗi bỏ lượt. Đến lượt Trắng."
+        }
+      ],
+      "chapters": [
+        1
+      ]
+    },
+    {
+      "id": "nhom-khi-va-atari",
+      "title": "3. Nhóm quân, khí và đe bắt",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Từ một quân, lần qua các quân cùng màu kề ngang hoặc dọc. Tất cả quân đến được theo cách đó tạo thành một nhóm nối liền. Hai quân chạm chéo phải có đường nối khác mới thuộc cùng nhóm. Một quân đơn lẻ cũng là một nhóm."
+        },
+        {
+          "type": "paragraph",
+          "text": "Khí là giao điểm trống kề ngang hoặc dọc với nhóm. Mỗi điểm chỉ tính một lần, kể cả khi kề hai quân. Trên bàn trống, một quân có bốn khí ở giữa bàn, ba khí ở biên và hai khí ở góc. Nhóm chỉ còn một khí đang bị đe bắt, gọi là atari."
+        },
+        {
+          "type": "diagram",
+          "example": "escape",
+          "title": "Cứu E6 và E5",
+          "notes": [
+            "Nhìn dọc hai quân Đen. Chỉ còn một giao điểm trống kề nhóm. Bạn duỗi quân được đến đó trước khi Trắng chiếm mất không?",
+            "Hai quân đã nối thành nhóm ba quân. Ba chấm xanh ở D4, F4 và E3 là ba khí của nhóm. E5 đã có quân nên không phải là khí."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Khi nhóm chỉ còn một khí",
+          "text": "Thử duỗi ra, nối với nhóm an toàn hoặc bắt quân đang đe dọa mình. Đếm lại khí sau nước đáp. Đôi khi cứu một quân lại làm mất nhóm lớn hơn."
+        },
+        {
+          "type": "check",
+          "title": "Hai quân cùng màu kề ngang ở giữa bàn trống có mấy khí?",
+          "text": "Sáu. Mỗi quân kề một quân bạn và ba điểm trống riêng."
+        }
+      ],
+      "chapters": [
+        1,
+        7
+      ]
+    },
+    {
+      "id": "bat-quan",
+      "title": "4. Bắt một hoặc nhiều nhóm",
+      "blocks": [
+        {
+          "type": "steps",
+          "items": [
+            "Đặt quân vào một điểm trống. Xét từng nhóm đối phương kề ngang hoặc dọc với quân vừa đặt.",
+            "Nhấc toàn bộ các nhóm đối phương không còn khí. Một nước có thể bắt nhiều nhóm.",
+            "Lúc này mới xét nhóm của mình. Sau khi bắt quân, nhóm phải còn ít nhất một khí. Cũng cần kiểm tra luật ko ở mục tiếp theo."
+          ]
+        },
+        {
+          "type": "diagram",
+          "example": "doubleAtari",
+          "title": "Đe bắt hai nhóm cùng lúc",
+          "notes": [
+            "Tìm điểm trống kề cả quân Trắng ở C4 và nhóm D5–E5. Đen có thể đe bắt cả hai nhóm.",
+            "Quân C4 chỉ còn khí ở C3. Cặp quân kia chỉ còn khí ở E4. Cầm Trắng, hãy đi E4 cứu cặp quân.",
+            "Cặp quân đã nối với F4. Cầm Đen, hãy lấp khí cuối của C4.",
+            "Đen bắt một quân. Nếu Trắng đi C3 để cứu quân lẻ, Đen có thể đi E4 bắt cả D5 và E5."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Đua khí",
+          "text": "Khi hai nhóm đều khó thoát, đếm riêng khí ngoài và khí chung. Thử lấp khí ngoài của đối phương trước. Ở từng nước đáp, kiểm tra khả năng bắt quân, tạo mắt hoặc phát sinh ko trước khi kết luận."
+        },
+        {
+          "type": "check",
+          "title": "Có bắt buộc phải cứu mọi nhóm bị đe bắt không?",
+          "text": "Không. So sánh phần mất với lợi ích ở nơi khác. Chủ động thí quân có thể giúp nhóm lớn hơn được an toàn."
+        }
+      ],
+      "chapters": [
+        2,
+        5,
+        9
+      ]
+    },
+    {
+      "id": "luat-nuoc-di",
+      "title": "5. Điểm cấm, tự sát và ko",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Khi đặt quân, hãy chọn một giao điểm trống trên bàn. Xét bắt quân trước. Nếu sau đó nhóm vừa đặt vẫn không còn khí, nước ấy là tự sát và bị cấm ở đây. Đi vào điểm bị vây kín vẫn có thể hợp lệ nếu bắt được quân và mở ra khí."
+        },
+        {
+          "type": "diagram",
+          "example": "ko",
+          "title": "Vì sao Trắng chưa thể bắt lại ở D9?",
+          "notes": [
+            "Đen đi. Đặt quân ở E9 để bắt quân Trắng đơn lẻ tại D9. Phải xét bắt quân trước khi đếm khí của Đen.",
+            "Thử đi Trắng ở D9. Thế bàn sẽ giống hệt trước khi Đen đi E9. Luật ko đơn giản cấm lặp lại ngay như vậy. Giờ hãy thử G4.",
+            "Trắng đã đi nơi khác. Trong ví dụ này, hãy cho Đen đáp ở D4. Hai nước này chỉ minh họa luật, chưa xét giá trị dọa ko.",
+            "Thế bàn đã thay đổi. Thử đi Trắng ở D9 lần nữa.",
+            "Trắng bắt E9. Hãy thử đi Đen ở E9. Lần này chính Đen bị cấm bắt lại ngay."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Khi tranh ko, hãy tìm một nước ở nơi khác đe dọa gây tổn thất đủ lớn để đối thủ muốn đáp. Họ có thể bỏ qua và giải quyết ko. So sánh hai phần được mất trước khi chọn. Bạn cũng có thể nhường ko."
+        },
+        {
+          "type": "callout",
+          "title": "Ko hay bắt trả ngay?",
+          "text": "So sánh toàn bộ bàn. Trong bài chương 9, Trắng đi H9 bắt một quân rồi Đen đi H8 bắt trả ngay tám quân. Thế bàn khác trước nên hợp lệ. Ứng dụng chỉ cấm lặp lại ngay. Một số bộ luật còn cấm chu kỳ dài hơn theo luật superko."
+        },
+        {
+          "type": "check",
+          "title": "Nước hợp lệ có luôn là nước hay?",
+          "text": "Không. Ở chương 9, J9 là tự sát, A1 hợp lệ nhưng bỏ lỡ cuộc đua khí, còn J6 khóa đường thoát của Trắng."
+        }
+      ],
+      "chapters": [
+        10,
+        9
+      ]
+    },
+    {
+      "id": "song-chet-va-seki",
+      "title": "6. Hai mắt, mắt giả và sống chung",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Một nhóm sống nếu đối thủ đi trước và đi tốt nhất vẫn không bắt được nhóm đó. Nhóm chết nếu được đi trước vẫn không thể thoát. Nếu số phận nhóm phụ thuộc bên đi trước, tình thế còn chưa ngã ngũ. Xét xem chính nhóm đang phân tích có thể chạy ra, nối với nhóm sống hay tạo mắt không."
+        },
+        {
+          "type": "diagram",
+          "example": "eyes",
+          "title": "Chia khoảng trống thành hai mắt",
+          "notes": [
+            "Mắt là khoảng trống nằm bên trong quân bao quanh. Ở góc trên phải, Đen có thể chia ba điểm trống thành hai mắt riêng biệt. Nên đi đâu?",
+            "H9 tạo hai mắt thật ở G9 và J9. Hãy thử đi Trắng vào một trong hai mắt. Mắt kia vẫn là khí của Đen nên Trắng không bắt được quân và sẽ tự sát."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Một nhóm nối liền có hai mắt thật riêng biệt là đủ sống. Khoảng trống rộng vẫn có thể bị xâm nhập hoặc chia cắt. Trước khi coi đó là mắt, hãy kiểm tra xem vòng quân bao quanh có thể bị cắt hoặc bị bắt không."
+        },
+        {
+          "type": "diagram",
+          "example": "falseEye",
+          "title": "Mắt giả tại A9",
+          "notes": [
+            "A8 và B9 của Đen chỉ chạm chéo. Trắng có đi được vào điểm tưởng là mắt ở A9 không? Đếm khí từng quân Đen.",
+            "Trắng đi A9 bắt cả hai quân. Mỗi quân chỉ có một khí ở A9. Giờ A8 và B9 trở thành hai khí của Trắng."
+          ]
+        },
+        {
+          "type": "diagram",
+          "example": "seki",
+          "title": "Hai điểm nên để trống",
+          "notes": [
+            "Nhóm Trắng ở A9 và nhóm Đen ở C9 chỉ còn hai khí chung B9 và C8. Thử cho Đen đi B9 để thấy nguy hiểm.",
+            "Đen vừa lấp một khí của cả hai nhóm. Đặt Trắng tại C8.",
+            "Trắng bắt năm quân. Nếu Trắng đi B9 trước, Đen đi C8 sẽ bắt sáu quân. Hai nhóm cùng sống khi cả hai để trống các khí chung. Đó là seki."
+          ]
+        },
+        {
+          "type": "check",
+          "title": "Nhóm chưa có hai mắt riêng có thể sống không?",
+          "text": "Có. Trong thế seki này, cả hai đều bất lợi nếu ra tay trước. Các điểm trống chung giáp cả hai màu không tính điểm trong ứng dụng."
+        }
+      ],
+      "chapters": [
+        3,
+        6,
+        9
+      ]
+    },
+    {
+      "id": "ket-thuc-va-tinh-diem",
+      "title": "7. Kết thúc ván và tự tính điểm",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Trước lượt bỏ thứ hai"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Giải quyết các nhóm chưa rõ sống chết và bịt lỗ hổng trên ranh giới. Đi vào điểm trung lập an toàn nếu tăng được diện tích. Giữ nguyên khí chung trong seki.",
+            "Bắt hết các nhóm chết của đối phương trên bàn. Ứng dụng giữ nguyên mọi quân còn lại, kể cả quân không thể sống. Không có bước đánh dấu quân chết.",
+            "Chỉ bỏ lượt khi không còn nước có ích. Hai lượt bỏ liên tiếp khiến ứng dụng tính điểm ngay. Nếu đối thủ vừa bỏ lượt, nút “Bỏ lượt và tính điểm” sẽ chốt ván."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Đếm theo diện tích trong ứng dụng"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Mỗi quân còn trên bàn được một điểm. Không cộng thêm số quân đã bắt.",
+            "Lần theo cả vùng trống nối liền theo chiều ngang hoặc dọc. Xét toàn bộ đường biên của vùng. Nếu vùng chỉ giáp quân một màu, mọi điểm trong vùng thuộc màu đó. Mép bàn không mang màu.",
+            "Vùng giáp cả hai màu hoặc không giáp màu nào là trung lập. Cộng 7,5 điểm komi cho Trắng. Bên nhiều điểm hơn thắng. Chỉ Trắng có nửa điểm lẻ nên ván tính điểm ở đây không thể hòa."
+          ]
+        },
+        {
+          "type": "diagram",
+          "example": "score",
+          "title": "Tự đếm ván 66 lượt",
+          "notes": [
+            "Thử đếm trước khi bật “Hiện đất”. Đen đã bắt 16 quân, Trắng bắt 3 quân. Hãy tìm hai điểm trống không tính cho bên nào.",
+            "Ô vuông chỉ điểm đất theo màu. H9 và J9 tạo thành một vùng giáp cả hai màu, đánh dấu ×. Đen có 28 quân + 31 điểm đất = 59. Trắng có 16 quân + 4 điểm đất + 7,5 komi = 27,5. Đen thắng 31,5 điểm."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Hai bên bỏ lượt khi vẫn còn nước có ích. Nếu Đen đi H9 rồi Trắng đi J9, mỗi bên thêm một điểm và Đen vẫn thắng 31,5 điểm."
+        },
+        {
+          "type": "check",
+          "title": "Làm sao biết mình đếm sót điểm?",
+          "text": "Trước khi cộng komi, hai phần diện tích và các điểm trung lập phải phủ hết bàn. Ở đây 59 + 20 + 2 = 81. Bạn vẫn cần xem trên bàn để biết từng vùng thuộc bên nào."
+        },
+        {
+          "type": "diagram",
+          "example": "beforePassing",
+          "title": "Trắng vừa bỏ lượt. Đen có nên bỏ lượt theo?",
+          "notes": [
+            "Trong ván đấu máy này, nếu chọn “Bỏ lượt và tính điểm” thì Đen được 79 điểm, Trắng được 8,5. Ứng dụng vẫn tính điểm cho quân Trắng ở C9 và coi khí cuối của quân này là điểm trung lập. Hãy tìm nước bắt quân cho Đen.",
+            "Đen đi C8 bắt quân Trắng ở C9. Nếu cả hai cùng bỏ lượt sau đó, Đen có 42 quân và 39 điểm đất, tổng cộng 81 điểm. Trắng chỉ còn 7,5 điểm komi. Đen thêm hai điểm diện tích và Trắng mất một điểm."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Vì sao một quân có thể được 81 điểm?",
+          "text": "Nếu Đen đặt E5 trên bàn 9×9 trống rồi cả hai bỏ lượt, 80 điểm trống tạo thành một vùng chỉ giáp Đen. Tỷ số là 81–7,5. Đó là hệ quả của việc dừng quá sớm. Trắng vẫn có thể chơi ở hầu hết các điểm."
+        },
+        {
+          "type": "heading",
+          "text": "Khi chơi ở nơi khác"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Thống nhất luật trước ván. Theo luật Nhật, hai bên xác nhận quân chết rồi đếm đất và tù binh. Bản thân quân sống không được tính thành điểm. Tranh chấp và seki có quy định riêng.",
+            "Luật AGA mặc định đếm đất và cho phép thỏa thuận đếm diện tích. Có quy định giao quân khi bỏ lượt, Trắng đi lượt cuối và luật superko. Nếu bất đồng về quân chết, hai bên có thể phải chơi tiếp.",
+            "Khi chơi giao hữu không có trọng tài, hai bên có thể thỏa thuận dùng cách tính của ứng dụng. Chơi đến khi giải quyết xong nhóm còn tranh cãi rồi mới cùng bỏ lượt. Đếm chung và xác nhận kết quả trước khi dọn bàn."
+          ]
+        }
+      ],
+      "chapters": [
+        14,
+        9
+      ]
+    },
+    {
+      "id": "choi-trong-ung-dung",
+      "title": "8. Đấu máy hoặc mời bạn vào phòng",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Ván đầu với máy"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Mở Chơi cờ. Chọn Máy, bàn 9×9 và mức Tập sự. Nhấn “Bắt đầu ván 9×9”. Bạn cầm Đen và có thể chơi không cần tài khoản.",
+            "Thử đi C7. Quân mờ cho biết nước đang được gửi. Chờ máy đáp. Xem chấm đỏ, tọa độ nước vừa đi và số quân bị bắt. Nước không hợp lệ không làm đổi thế bàn.",
+            "Trước mỗi lượt, kiểm tra nhóm nào cần cứu. Khép ranh giới, bắt quân chết rồi bỏ lượt khi đã sẵn sàng. Sau hai lượt bỏ, dùng “Hiện đất” để kiểm tra từng vùng."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Mức khó cao hơn cho KataGo nhiều lượt tính hơn. Nếu KataGo không phản hồi, bảng lượt đi cho biết khi máy dự phòng đi thay. Luật chơi vẫn giữ nguyên."
+        },
+        {
+          "type": "heading",
+          "text": "Hai người chơi, hai tài khoản"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Mỗi người mở Chơi cờ trên một thiết bị hoặc hồ sơ trình duyệt riêng. Các thẻ cùng hồ sơ dùng chung phiên đăng nhập. Chọn Người chơi rồi đăng nhập. Để tạo tài khoản, chọn “Chưa có tài khoản? Đăng ký”.",
+            "Tên người chơi dài 3–32 ký tự, gồm chữ cái không dấu A–Z, a–z, chữ số, gạch dưới hoặc gạch ngang. Ví dụ dat_01. Mật khẩu dài 6–128 ký tự, tối đa 72 byte UTF-8.",
+            "Chủ phòng chọn Người chơi, loại phòng, cỡ bàn rồi bắt đầu ván với quân Đen. Phòng riêng cần mật khẩu phòng. Nhấn “Sao chép mã” hoặc chép tay sáu chữ số. Gửi mã mời và mật khẩu phòng nếu có. Giữ kín mật khẩu tài khoản.",
+            "Người thứ hai mở “Mã phòng” bên dưới nút bắt đầu, nhập mã mời và mật khẩu phòng nếu cần rồi nhấn “Vào phòng”. Trắng chờ Đen đi trước. Chủ phòng có thể hủy khi Trắng chưa vào."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Điều khiển và trở lại ván"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Chạm giao điểm để đi. Khi bật “Xác nhận khi chạm”, kiểm tra vòng chọn và tọa độ. Chạm điểm khác để sửa, xác nhận dưới bàn hoặc hủy. Chế độ này mặc định bật trên bàn 19×19 ở màn hình nhỏ hoặc cảm ứng.",
+            "Nhấn Tab để đến bàn. Dùng phím mũi tên để di chuyển, Home hoặc End để tới hai đầu hàng, Ctrl kết hợp Home hoặc End để tới hai góc đối diện. Enter hoặc phím cách đặt quân ngay. Esc hủy điểm đang ngắm.",
+            "“Về trang chọn ván” giữ ván đang chơi. Khách chọn “Tiếp tục ván khách” trong cùng thẻ. Đóng thẻ hoặc mở ván thay thế có thể làm mất đường vào ván khách. Hãy đăng nhập trước khi bắt đầu để các ván sau có trong Lịch sử ván cờ.",
+            "Rời bàn không đồng nghĩa đầu hàng. Mở Lịch sử ván cờ để tiếp tục. Khi đủ hai người, bên nào cũng có thể chọn “Đầu hàng” và xác nhận, kể cả lúc chờ. “Tiếp tục ván” hủy yêu cầu."
+          ]
+        },
+        {
+          "type": "check",
+          "title": "Bàn đang kết nối lại. Có nên đi lại nước vừa rồi ngay không?",
+          "text": "Chờ bàn đồng bộ xong. Kiểm tra tài khoản, màu quân, nước gần nhất và bên đến lượt rồi mới thử lại."
+        }
+      ],
+      "chapters": [
+        1,
+        10
+      ]
+    },
+    {
+      "id": "chien-luoc-khai-cuoc",
+      "title": "9. Khai cuộc từ bàn 9×9 đến 19×19",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Hai mép bàn giúp vây góc, một mép giúp vây biên, còn giữa bàn không có mép nào hỗ trợ. Để vây một điểm trống cần hai quân ở góc, ba ở biên và bốn ở giữa. Vì vậy người chơi thường chiếm góc trước."
+        },
+        {
+          "type": "diagram",
+          "example": "extension",
+          "title": "Chừa khoảng phát triển",
+          "notes": [
+            "F7 nằm trên đường thứ ba tính từ trên xuống. Mở sang trái trên cùng đường, chừa hai điểm trống ở giữa.",
+            "C7 chừa D7 và E7 ở giữa. Đen có chỗ mở dọc biên. Hai quân vẫn có thể bị chia cắt, nên hãy xem nước cắt có nguy hiểm không."
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "Trên bàn 9×9, thử C7 hoặc E5 và quan sát nước đáp. Tâm bàn gần cả bốn góc nên giao tranh có thể lan ra toàn bàn chỉ sau vài lượt.",
+            "Trên bàn 19×19, tìm góc còn mở như D16 hoặc Q4. Đường ba thường thuận giữ đất. Đường bốn giúp phát triển ra ngoài. Sau khi các góc đã có quân, so sánh các hướng mở dọc biên.",
+            "Định thức (joseki) là chuỗi trao đổi quen thuộc trong một vùng. Xem hướng phát triển sau đó có hỗ trợ quân mình không. Trao đổi cân bằng tại chỗ vẫn có thể lợi cho một bên trên toàn bàn."
+          ]
+        },
+        {
+          "type": "check",
+          "title": "Nên lấy góc trống hay cứu nhóm lớn bị đe bắt?",
+          "text": "Đọc đường bắt trước. Nước cấp bách có thể cứu nhiều hơn giá trị góc trống. Ưu tiên góc là gợi ý khai cuộc, không phải luật bắt buộc."
+        }
+      ],
+      "chapters": [
+        4,
+        12,
+        16,
+        17
+      ]
+    },
+    {
+      "id": "trung-cuoc-va-giao-tranh",
+      "title": "10. Chọn kế hoạch trong trung cuộc",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Trước mỗi nước đi"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Nước vừa rồi thay đổi điều gì? Kiểm tra đe bắt, điểm cắt, mắt đang bị đe dọa và đường thoát.",
+            "Nhóm nào yếu nhất? Xét cả hai màu. Đếm khí rồi tìm cách nối, tạo mắt hoặc thoát ra.",
+            "Chọn hai nước để so sánh. Với mỗi nước, hình dung đối thủ đáp mạnh nhất rồi tính nước tiếp của mình. So sánh đất, độ an toàn và bên được đi nơi khác trước."
+          ]
+        },
+        {
+          "type": "diagram",
+          "example": "bamboo",
+          "title": "Nối quân mà không cần lấp mọi khe",
+          "notes": [
+            "Quan sát F7 và cặp E5–F5. Thử đi Đen ở E7 để tạo hình đốt tre với hai đường nối.",
+            "Hai cặp đối diện nhau qua E6 và F6. Cầm Trắng, thử cắt ở E6.",
+            "Đen vẫn còn điểm nối thứ hai. Đó là điểm nào?",
+            "F6 nối hai bên. Trước khi dùng hình này ở chỗ khác, kiểm tra xem có nước đe bắt nào khiến mình không kịp nối không."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Tấn công có mục đích"
+        },
+        {
+          "type": "paragraph",
+          "text": "Tấn công có thể dựng tường, khép ranh giới hoặc làm vững quân mình dù mục tiêu chạy thoát. Khi có thể sống hoặc thoát ra, hãy cân nhắc đả nhập sâu vào vùng đối phương đang xây. Nếu khó sống, thử giảm tiềm năng của họ từ phía ngoài."
+        },
+        {
+          "type": "check",
+          "title": "Có nên đuổi theo mọi quân yếu?",
+          "text": "Xem quân đó sẽ chạy về đâu. Nếu đuổi lại giúp nó nối với các quân cùng màu trong khi quân mình bị chia đôi, một nước nối chắc có thể đáng giá hơn."
+        }
+      ],
+      "chapters": [
+        7,
+        8,
+        11,
+        15
+      ]
+    },
+    {
+      "id": "chien-thuat-co-ban",
+      "title": "11. Đọc vặn đầu dê, lưới và quân phá thế",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Đe bắt là đi một nước khiến nhóm đối phương chỉ còn một khí. Trước khi đuổi, hãy đọc đường chạy đến tận biên hoặc đến chỗ có quân hỗ trợ. Dùng nút chuyển nước để xem lại từng biến hoặc tự đặt quân trên bàn."
+        },
+        {
+          "type": "diagram",
+          "example": "ladder",
+          "title": "Vặn đầu dê · liên tục đe bắt",
+          "notes": [
+            "Trắng F6 có hai khí F7 và G6. Đen đi G6 trước. Ví dụ này theo đường Trắng cố chạy.",
+            "Trắng có thể duỗi ở F7.",
+            "Trắng có F8 và G7. Đen chặn F8.",
+            "Trắng chỉ còn G7. Hãy duỗi đến đó.",
+            "Hai khí mới là H7 và G8. Đen lấy H7.",
+            "Trắng duỗi đến G8.",
+            "Đen đi G9 để đổi hướng đuổi lần nữa.",
+            "Trắng chạy tới H8.",
+            "H9 và J8 đang trống. Đen có thể chiếm J8.",
+            "Trắng chỉ còn H9.",
+            "Trắng đã đến biên. Hãy lấp khí cuối tại J9.",
+            "Đen bắt sáu quân. Trắng có thể dừng chạy sớm hơn khi thấy rõ không thoát được."
+          ]
+        },
+        {
+          "type": "diagram",
+          "example": "net",
+          "title": "Lưới · chặn đường trước",
+          "notes": [
+            "Vẫn là thế ban đầu. Thử đi Đen G7. Trắng còn hai khí nhưng cả hai lối chạy đều bị hạn chế.",
+            "Cho Trắng thử F7.",
+            "Trắng có F8 và G6. Đen đi F8.",
+            "Thử cho Trắng chạy qua lối kia ở G6.",
+            "Trắng chỉ còn một khí ở H6.",
+            "Trong biến này Đen bắt ba quân mà không cần đuổi xa."
+          ]
+        },
+        {
+          "type": "diagram",
+          "example": "breaker",
+          "title": "Thêm một quân Trắng ở G8 thì sao?",
+          "notes": [
+            "Thử lại vặn đầu dê, bắt đầu với Đen G6. Chấm xanh chỉ khí của nhóm vừa đi.",
+            "Trắng duỗi tới F7.",
+            "Thử lại Đen F8.",
+            "Trắng đi G7 để nối với G8.",
+            "Trắng có ba khí H7, H8 và G9. Đen không thể tiếp tục đe bắt ngay theo đường cũ. Hãy xem hết đường chạy trước khi đánh."
+          ]
+        },
+        {
+          "type": "check",
+          "title": "Trắng có bắt buộc phải chạy mỗi lần Đen đe bắt?",
+          "text": "Không. Trắng có thể thí quân, phản công hoặc đi nơi khác. Các chuỗi trên minh họa trường hợp Trắng chọn chạy."
+        }
+      ],
+      "chapters": [
+        2,
+        5,
+        9,
+        10
+      ]
+    },
+    {
+      "id": "cuoc-tan-va-sai-lam",
+      "title": "12. Thu quan và tự chơi trọn một ván",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Khi các nhóm lớn đã an toàn, hãy so sánh các ranh giới. Hình dung mình đi trước tại từng chỗ rồi đổi lại cho đối thủ đi trước. Mức thay đổi chênh lệch điểm giúp so sánh các nước. Xét thêm đối thủ có cần đáp để tránh thiệt hại lớn không."
+        },
+        {
+          "type": "diagram",
+          "example": "dame",
+          "title": "Một điểm trung lập an toàn",
+          "notes": [
+            "Trước komi, mỗi bên có 40 điểm. Một điểm trống kề cả hai màu. Đen đi đâu để thêm một điểm mà không gây giao tranh?",
+            "Đen đi E5 thì dẫn 41–40 trước komi. Nếu Trắng chiếm E5 trước, tỷ số là 40–41. Từ dẫn một điểm thành kém một điểm, chênh lệch là hai điểm."
+          ]
+        },
+        {
+          "type": "paragraph",
+          "text": "Theo cách đếm diện tích, tự lấp đất chắc thường chỉ đổi một điểm trống lấy một quân. Ranh giới giữ nguyên thì tổng điểm không tăng. Hãy giữ cả hai mắt. Ở mục 6, sau khi Đen đi H9, nếu Trắng bỏ lượt và Đen tự lấp G9 thì Trắng đi J9 bắt cả bảy quân. Cũng đừng lấp khí chung trong seki. Bạn vẫn có thể cần một nước phòng thủ để ngăn bị cắt."
+        },
+        {
+          "type": "heading",
+          "text": "Thử tự chơi không cần gợi ý"
+        },
+        {
+          "type": "steps",
+          "items": [
+            "Bắt đầu ván 9×9. Nêu bên đi trước, mức komi và cách đếm điểm. Chọn nước đầu và tự giải thích lý do.",
+            "Sau mỗi nước đáp, tìm quân vừa đặt và đếm khí của nhóm yếu gần nhất. Tính trước ít nhất một nước đáp rồi mới đặt quân.",
+            "Trước khi bỏ lượt, kiểm tra nhóm chưa phân định, biên giới còn hở và điểm trung lập an toàn. Dự đoán người thắng trước khi xem kết quả. Kiểm tra tổng diện tích và tìm một sai lầm.",
+            "Khi tự làm được những việc này, hãy thử bàn 19×19. Nhìn lại cả bốn góc trước mỗi chuỗi trao đổi. Xem lại nước đầu tiên khiến kế hoạch trục trặc, kể cả khi bạn thắng."
+          ]
+        },
+        {
+          "type": "check",
+          "title": "Đen có 41 điểm diện tích, Trắng có 40. Ai thắng trên web?",
+          "text": "Trắng thắng 6,5 điểm. Cộng 7,5 komi vào 40 được 47,5 rồi trừ 41."
+        }
+      ],
+      "chapters": [
+        14,
+        17
+      ]
+    },
+    {
+      "id": "tu-dien",
+      "title": "13. Từ điển và hướng luyện tập",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Đọc thế cờ"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Nhóm nối liền (chain) gồm các quân cùng màu kề ngang hoặc dọc. Mỗi điểm trống kề nhóm là một khí (liberty). Atari là tình trạng chỉ còn một khí.",
+            "Mắt (eye) là khoảng trống được bao quanh. Mắt giả có thể bị phá vì quân bao quanh bị cắt hoặc bị bắt. Seki là thế cùng sống.",
+            "Đua khí (semeai) là cuộc tranh lấp khí cuối của đối phương. Bắt trả ngay (snapback) là thí một quân rồi lập tức bắt lại một nhóm lớn hơn.",
+            "Ko có thể dẫn đến bắt qua bắt lại. Luật ko đơn giản cấm lặp lại ngay thế bàn trước nước vừa rồi. Dọa ko là đe dọa ở nơi khác để đối thủ cân nhắc đáp."
+          ]
+        },
+        {
+          "type": "heading",
+          "text": "Chọn nước đi tiếp"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Fuseki là bố cục khai cuộc toàn bàn. Joseki là định thức cục bộ. Moyo là khung thế có tiềm năng thành đất.",
+            "Tiên thủ (sente) là nắm quyền chủ động. Kết thúc chuỗi nước bằng hậu thủ (gote) để đối phương được chọn nơi đi tiếp. Đi nơi khác (tenuki) là tạm rời một vùng để đi nơi khác.",
+            "Vặn đầu dê (shichō) đuổi bằng các nước đe bắt. Lưới (geta) chặn đường thoát. Quân phá thế vặn đầu dê nằm trên đường chạy, giúp nhóm đang bị đuổi.",
+            "Thu quan (yose) là giai đoạn cuối ván. Dame là các điểm trung lập giữa hai bên. Đất ở đây là những giao điểm trống một bên kiểm soát. Diện tích tính thêm quân còn trên bàn. Komi là điểm cộng cho Trắng."
+          ]
+        },
+        {
+          "type": "callout",
+          "title": "Cờ chấp ngoài ứng dụng",
+          "text": "Khi chênh lệch trình độ, hai bên có thể thỏa thuận cho Đen đặt trước một số quân chấp. Trắng đi nước thông thường đầu tiên. Hãy thống nhất vị trí quân chấp và mức komi. Ván trên web bắt đầu với bàn trống. Chương 13 có thế luyện chấp chín quân."
+        },
+        {
+          "type": "paragraph",
+          "text": "Trong ba ván tới, mỗi ván hãy xem lại một điều. Tìm một lần bỏ sót đe bắt, một điểm cắt có thể phòng và một điểm đáng lẽ lấy được trước khi bỏ lượt. Dựng lại thế cờ và thử một phương án khác."
+        }
+      ],
+      "chapters": [
+        8,
+        12,
+        13,
+        16
+      ]
+    }
+  ],
+  "sources": [
+    {
+      "id": "nihonkiin-basics",
+      "title": "Nihon Ki-in · Bàn cờ, nhóm quân và khí",
+      "description": "Bài học nhập môn về giao điểm, đặt quân, đất, nhóm nối, bắt quân, atari và khí.",
+      "url": "https://www.nihonkiin.or.jp/english/howto/howto1.htm"
+    },
+    {
+      "id": "nihonkiin-ko-life-death",
+      "title": "Nihon Ki-in · Bắt quân, mắt và ko",
+      "description": "Giải thích điểm cấm, ngoại lệ khi bắt quân, mắt, nhóm sống/chết và ko đơn giản.",
+      "url": "https://www.nihonkiin.or.jp/english/howto/howto2.htm"
+    },
+    {
+      "id": "nihonkiin-gameflow",
+      "title": "Nihon Ki-in · Khai cuộc, thu quan và cờ chấp",
+      "description": "Ví dụ khai cuộc, trung cuộc, tàn cuộc, xác định nhóm chết và đếm đất.",
+      "url": "https://www.nihonkiin.or.jp/english/howto/howto3.htm"
+    },
+    {
+      "id": "aga-rules",
+      "title": "Hiệp hội Cờ vây Hoa Kỳ · Tổng quan luật",
+      "description": "Phương pháp đếm, bỏ lượt, ko và komi theo luật AGA.",
+      "url": "https://www.usgo.org/content.aspx?club_id=454497&module_id=563542&page_id=22"
+    },
+    {
+      "id": "bga-rules",
+      "title": "Hiệp hội Cờ vây Anh · Tóm tắt luật AGA",
+      "description": "Cách xử lý thế lặp, bỏ lượt và nhóm quân còn tranh cãi.",
+      "url": "https://www.britgo.org/rules/agasummary.html"
+    },
+    {
+      "id": "bga-game",
+      "title": "Hiệp hội Cờ vây Anh · Một ván mẫu",
+      "description": "Theo dõi thêm một ván từ khai cuộc đến khi đếm điểm.",
+      "url": "https://www.britgo.org/intro/intro3"
+    },
+    {
+      "id": "bga-tournament",
+      "title": "Hiệp hội Cờ vây Anh · Giải đấu đầu tiên",
+      "description": "Cách dùng đồng hồ, ứng xử và xử lý tranh chấp khi thi đấu.",
+      "url": "https://britgo.org/tournaments/1st"
+    }
+  ]
+}

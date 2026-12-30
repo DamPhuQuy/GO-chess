@@ -60,6 +60,19 @@ async function request(path, status, cookie = '', body, headers = {}) {
   return payload;
 }
 
+test('the rules guide defaults to English and keeps the same anchors in Vietnamese', async () => {
+  const guides = [];
+  for (const query of ['', '?lang=vi']) {
+    const response = await fetch(`${origin}/docs${query}`, { headers: { Accept: 'application/json' } });
+    assert.equal(response.status, 200);
+    guides.push(await response.json());
+  }
+  const [english, vietnamese] = guides;
+  assert.equal(english.title, 'How to play Go');
+  assert.equal(vietnamese.title, 'Cẩm nang cờ vây');
+  assert.deepEqual(vietnamese.sections.map(({ id }) => id), english.sections.map(({ id }) => id));
+});
+
 test('the last neutral point in the beginner lesson reverses a half-point loss', () => {
   const opening = 'D1 F1 D2 F2 D3 F3 D4 F4 D5 F5 D6 F6 D7 F7 D8 F8 D9 pass E1 pass E2 pass E3 pass E4 pass E6 pass E7 pass E8 pass E9 F9 pass';
   for (const [finish, white, neutral, winner] of [['pass', 43.5, 1, 'black'], ['E5 pass pass', 44.5, 0, 'white']]) {

@@ -32,6 +32,15 @@ function LanguageSwitch() {
   );
 }
 
+function skipToGuideTopic(event) {
+  const topic = document.querySelector(".guide-section");
+  if (!topic) return;
+  // The fragment identifies the current topic. Replacing it would open the first one.
+  event.preventDefault();
+  topic.focus({ preventScroll: true });
+  topic.scrollIntoView({ block: "start" });
+}
+
 function AppRoutes() {
   const [location] = useLocation();
   const [isTextbook, params] = useRoute("/learn/:chapter?");
@@ -78,7 +87,7 @@ function AppRoutes() {
   return (
     <div className="app-shell">
       <header className="site-header">
-        <a className="skip-link" href="#main-content">{t("Skip to main content", "Bỏ qua điều hướng")}</a>
+        <a className="skip-link" href="#main-content" onClick={skipToGuideTopic}>{t("Skip to main content", "Bỏ qua điều hướng")}</a>
         <div className="header-inner">
           <Link className="wordmark" href="/" aria-label={t("Go home", "Cờ Vây — trang chơi")}>
             <span className="wordmark-stone" aria-hidden="true" />
