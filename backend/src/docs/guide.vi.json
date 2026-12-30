@@ -866,6 +866,268 @@
       "chapters": [
         1
       ]
+    },
+    {
+      "id": "huong-choi-19x19",
+      "title": "18. Nước lớn và nước cấp bách",
+      "path": "Trung cấp · 19×19",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Trên bàn 19×19, hãy nhìn xa hơn nước vừa đi. Tìm các nhóm đang lâm nguy rồi so sánh những điểm lớn cả hai bên đều muốn. Ở hình đầu, hãy xét riêng biên trên. Sang hình sau, hãy nhìn toàn bàn trước khi đi."
+        },
+        {
+          "type": "diagram",
+          "example": "wholeBoard",
+          "title": "Chia đôi khoảng trống trên biên",
+          "notes": [
+            "Đen muốn mở rộng từ bên phải và hạn chế Trắng phát triển từ bên trái. Tìm điểm giữa D17 và Q17 trên hàng ba. Tên cột bỏ qua chữ I.",
+            "Nếu Trắng chiếm điểm này trước, Trắng có thể phát triển về D17. Lần này Trắng mở từ trái sang, chừa một điểm trống giữa hai màu.",
+            "Trắng đã có chỗ phát triển dọc biên. Hãy nhảy cách một từ K17 ra trung tâm để mở rộng thế Đen.",
+            "K15 và Q15 đối diện nhau. Khung đất (moyo) này còn có thể mở rộng. Trắng vẫn có thể xâm nhập hoặc ép từ ngoài, nên khi ước lượng hãy tách phần đất tiềm năng khỏi đất đã chắc."
+          ],
+          "alternatives": {
+            "0": {
+              "D4": "D4 chiếm một góc trống lớn. Bài này chỉ so sánh các nước trên biên trên. Ở đó Trắng muốn mở tới đâu trước?",
+              "K16": "K16 cao hơn và hướng ra trung tâm. Hãy giữ cột đó nhưng đi trên hàng ba, ngang với hai quân góc."
+            },
+            "2": {
+              "K16": "K16 nối chắc. Hãy chừa giao điểm đó và nhảy xa hơn một điểm về trung tâm."
+            }
+          }
+        },
+        {
+          "type": "diagram",
+          "example": "urgent",
+          "title": "Biên trên như cũ, nguy hiểm ở đâu?",
+          "notes": [
+            "Biên trên vẫn vậy. Chuỗi Đen nào ở góc dưới bên phải sẽ bị bắt chỉ sau một nước nữa? Hãy nối với quân tiếp viện để cứu chuỗi đó.",
+            "Đen cứu được ba quân từ P4 đến R4. Quân Trắng P5 giờ bị atari. Hãy tìm đường chạy duy nhất của nó.",
+            "Trắng thoát với ba khí. Giờ Đen có thể nhìn lại biên trên. Trước khi rời khu vực này, hãy kiểm tra lại độ an toàn của hai nhóm."
+          ],
+          "alternatives": {
+            "0": {
+              "K17": "K17 vẫn lớn, nhưng Trắng đi Q5 sẽ bắt ba quân. Hãy thử chiếm điểm đó trước.",
+              "O5": "O5 lấy một khí của Trắng nhưng chuỗi Đen vẫn bị atari. Trắng có thể bắt ở Q5."
+            }
+          }
+        },
+        {
+          "type": "check",
+          "title": "Nhóm bị atari có nhất thiết phải cứu không?",
+          "text": "Hãy so thiệt hại khi mất nhóm với lợi ích ở nơi khác. Trong hình này, một nước cứu ba quân, nối với quân tiếp viện và đe dọa Trắng. Một quân lẻ đã làm xong nhiệm vụ thì có thể thí."
+        }
+      ],
+      "chapters": [
+        4,
+        17
+      ]
+    },
+    {
+      "id": "chon-dinh-thuc",
+      "title": "19. Chọn định thức theo thế bàn",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Định thức (joseki) là một chuỗi nước đã được nghiên cứu, có thể cho kết quả cân bằng tại chỗ. Hãy so xem mỗi bên được gì và quân nào gần đó hỗ trợ được. Hai hình bắt đầu từ hai cách tiếp cận khác nhau, mỗi hình minh họa một cách ứng biến."
+        },
+        {
+          "type": "diagram",
+          "example": "starReply",
+          "title": "Phát triển biên phải",
+          "notes": [
+            "Trắng áp sát sao Q16 từ O17. Đáp bằng một nước nhảy mã nhỏ, xuống hai hàng và sang phải một cột.",
+            "Đen sẵn sàng mở xuống biên phải. Trắng thăm dò góc trên hàng hai, thẳng phía trên Q16.",
+            "Một nước chéo từ Q16 về phía góc giúp giữ biên phải. Hãy tìm nước đó trước khi xem đáp án.",
+            "Trắng có thể tạo căn cứ dọc biên trên cho O17. Chừa hai giao điểm trống rồi mở sang trái.",
+            "Trắng có chỗ đứng trên biên trên. Đen có thể phát triển biên phải. Thử hình dung có một bức tường Trắng vững chắc bên dưới trên biên phải. Đen còn bao nhiêu chỗ để mở?"
+          ],
+          "alternatives": {
+            "0": {
+              "Q14": "Q14 là nhảy cách một. Điểm đến của nước nhảy mã gần biên phải hơn một cột."
+            },
+            "3": {
+              "M17": "M17 chỉ chừa trống N17. Hãy chừa hai giao điểm để cặp quân Trắng có thêm chỗ."
+            }
+          }
+        },
+        {
+          "type": "diagram",
+          "example": "pincer",
+          "title": "Tận dụng quân hỗ trợ ở xa",
+          "notes": [
+            "Trắng kẹp P17 giữa N17 và R16. Trước khi đi, hãy tìm quân Đen G17. Nhảy cách một từ P17 về phía trung tâm.",
+            "P15 cho Đen đường thoát. Trong biến này, Trắng mở biên phải bằng nước nhảy mã từ R16.",
+            "Đen có thể chuyển sang ép quân Trắng N17. Hãy đi chéo xuống bên trái quân Trắng ấy.",
+            "Đen hạn chế đường ra trung tâm của Trắng. Trắng áp vào bên phải P17.",
+            "Trắng ép từ Q17. Hãy nối dài quân Đen thêm một điểm về phía biên trên.",
+            "Đen có chỗ dọc biên. Trắng quay về N17 và nối dài một điểm sang trái.",
+            "Trắng đang tiến về phía G17. Nối dài quân Đen M16 sang trái để ép Trắng ở sát biên.",
+            "Trắng có thể nối dài trên hàng ba ngay phía trên quân Đen vừa đi.",
+            "Nhìn về phía G17. Hãy ép sang trái thêm một lần trên hàng bốn.",
+            "Đen đã có bức tường ba quân. Trắng quay lại, từ N17 đẩy xuống một hàng.",
+            "Trắng đang tìm đường thoát ra. Hãy chặn ngay dưới N16.",
+            "Trắng nhảy cách một sang trái từ L17. Hãy nhìn khoảng cách tới quân Đen phía trước.",
+            "Trắng đã đến gần G17. Trước khi công, hãy giữ điểm cắt bên phải N16.",
+            "O16 giữ điểm cắt. Quân Đen G17 có sẵn khiến Trắng còn ít chỗ chạy trên biên. Thử xem lại và tưởng tượng G17 là quân Trắng. Cuộc đuổi bắt sẽ có lợi cho bên nào?"
+          ],
+          "alternatives": {
+            "0": {
+              "P16": "P16 nối chắc nhưng chỉ đi được một bước. Hãy bỏ cách điểm đó để quân bị kẹp có thêm chỗ."
+            },
+            "12": {
+              "H17": "H17 sẽ thu hẹp chỗ chạy của Trắng ngay. Trước tiên hãy xem Trắng có thể đẩy qua O16 để chia cắt Đen không."
+            }
+          }
+        },
+        {
+          "type": "check",
+          "title": "Nếu quân hỗ trợ đổi màu thì điều gì thay đổi?",
+          "text": "Quân Trắng ở G17 có thể giúp Trắng ổn định dọc biên trên. Trước khi chọn một biến dài, hãy hình dung hướng phát triển sau cùng và xem ở đó đã có quân của bên nào."
+        }
+      ],
+      "chapters": [
+        12,
+        16,
+        17
+      ]
+    },
+    {
+      "id": "xam-nhap-hay-giam-dat",
+      "title": "20. Xâm nhập hay giảm đất?",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Xâm nhập là đi sâu vào khung đất của đối thủ. Hãy tính xem quân mới sẽ sống ở đâu hoặc thoát ra đường nào. Giảm đất là ép từ gần ranh giới. Hãy so phần đất có thể lấy với ngoại thế mà đối thủ sẽ nhận."
+        },
+        {
+          "type": "diagram",
+          "example": "invasion",
+          "title": "Vào góc ở tam tam",
+          "notes": [
+            "Quân Trắng D4 vẫn để ngỏ góc. Ở góc dưới bên trái, đếm vào ba đường từ mỗi biên. Đen xâm nhập tại điểm ấy.",
+            "Trắng có hai hướng chặn. Trong biến cổ điển này, hãy chặn bên phải để phát triển về phía quân Trắng K4.",
+            "Đen cần chỗ dọc biên trái. Hãy nối dài thẳng lên từ C3.",
+            "Trắng bẻ quanh cặp quân Đen. Nước bẻ (hane) này đi chéo từ D4 đến ngay trên C4.",
+            "Đen bẻ lại trên hàng hai, ngay bên trái quân Trắng vừa đặt.",
+            "Trắng nối dài thẳng lên để giữ Đen sát biên và củng cố phía ngoài.",
+            "Đen cần chỗ làm mắt. Hãy nối dài từ B5 lên theo hàng hai.",
+            "Trắng giữ thế đi trước một bước. Hãy nối dài lên thêm một lần trên hàng ba.",
+            "Đen quay về biên dưới. Đi ngay dưới D3 để dọa luồn ra sau các quân Trắng.",
+            "Trắng chặn đường đó từ bên phải. Vẫn đi trên hàng hai.",
+            "Đen nối D2 về góc. Tìm điểm kề cả D2 lẫn C3.",
+            "Trắng củng cố phía ngoài bằng một nước chéo lên bên phải từ E2.",
+            "Đen có đủ chỗ sống trong góc và có thể đi nơi khác. Tường Trắng có thể phối hợp với K4. Trước khi vào góc, hãy xét xem Trắng có thể dùng ngoại thế đó để công nhóm nào."
+          ],
+          "alternatives": {
+            "0": {
+              "C4": "C4 áp sát quân ở điểm sao. Để vào thẳng tam tam, hãy đi gần biên dưới thêm một đường."
+            },
+            "1": {
+              "C4": "Chặn C4 cũng là một lựa chọn. Nước này hướng cuộc chiến về biên dưới. Hãy so với hướng chặn ở phía có K4."
+            }
+          }
+        },
+        {
+          "type": "diagram",
+          "example": "reduction",
+          "title": "Ép từ ngoài để giảm đất",
+          "notes": [
+            "Trắng còn nhiều chỗ mở trên biên trên. Từ K17 đi chéo một bước về phía trung tâm và sang phải để tìm nước đè vai.",
+            "Đen ép từ hàng bốn. Trắng nối dài sang phải từ K17 để giữ biên.",
+            "Tiếp tục ép trên hàng bốn. Hãy nối dài sang phải.",
+            "Trắng chuyển hướng để hạn chế Đen bên trái. Thử nhảy mã từ K17 xuống phía dưới bên trái.",
+            "Mở đường cho Đen ra trung tâm. Từ L16, chừa hai điểm trống và nhảy thẳng xuống.",
+            "Trắng giữ được khoảng trống sát biên. Đen hạn chế một phần khung đất và có đường ra trung tâm. Hãy so với việc phải tìm cách sống hẳn trong góc."
+          ],
+          "alternatives": {
+            "0": {
+              "K16": "K16 chạm trực tiếp quân Trắng. Nước đè vai ép chéo, trong hình này là sang phải thêm một cột.",
+              "L17": "L17 khởi đầu cuộc đấu áp sát trên hàng ba. Hãy nhìn vào gần trung tâm thêm một đường."
+            }
+          }
+        },
+        {
+          "type": "check",
+          "title": "Khi nào lấy góc lại giúp Trắng quá nhiều?",
+          "text": "Hãy tìm quân Đen yếu đối diện tường Trắng mới hình thành. Nếu Trắng vừa công được chúng vừa xây đất, hãy cân nhắc đi nông hơn hoặc ổn định nhóm yếu trước. Ví dụ tam tam dựa trên bài của Chris Oliver trong British Go Journal số 160, trang 8, đã đổi màu quân."
+        }
+      ],
+      "chapters": [
+        12,
+        15
+      ]
+    },
+    {
+      "id": "doi-ko-19x19",
+      "title": "21. Đáp đe dọa ko hay đổi chác?",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Một nước dọa ko đi ở nơi khác, dọa gây thiệt hại nếu đối thủ không đáp. Trước khi bắt ko, hãy tính hai kết quả. Đáp thì mất gì? Bỏ qua thì đối thủ được gì? Hãy thử cả hai cách từ cùng một thế xuất phát."
+        },
+        {
+          "type": "diagram",
+          "example": "answerThreat",
+          "title": "Đáp để đối thủ bắt lại ko",
+          "notes": [
+            "Ở góc trên bên trái, hãy bắt quân Trắng lẻ D19. Đếm xem quân vừa bắt sẽ còn mấy khí.",
+            "Thử cho Trắng đi D19 để kiểm tra luật ko. Rồi nhìn xuống góc dưới bên phải. Hãy đi bên phải R4 để dọa bắt ba quân một lúc.",
+            "Trắng dọa bắt chuỗi từ P4 đến R4. Hãy nối chuỗi này với các quân phía trên.",
+            "Đen đã cứu cả chuỗi. Thế bàn đã thay đổi. Hãy cầm Trắng bắt ko lại.",
+            "Trắng bắt một quân và atari thêm ba quân. Thử đi E19. Để tranh ko tiếp, Đen có thể tìm nước dọa ở nơi khác. Trắng có quyền bỏ qua."
+          ],
+          "alternatives": {
+            "0": {
+              "G19": "G19 để Trắng còn khí E19. Trắng có thể đi B19 bắt ba quân Đen. Hãy bắt quân Trắng lẻ trước."
+            },
+            "1": {
+              "Q5": "Q5 cũng dọa chuỗi Đen, nhưng Đen có thể chạy ra S4. Hãy ép từ phía ngoài để xem Đen cần cân nhắc nước nối nào."
+            },
+            "2": {
+              "G19": "Nước này thắng ko tại chỗ và cho Trắng bắt ba quân. Thử cách đổi đó ở hình tiếp theo. Ở đây hãy cứu chuỗi Đen."
+            }
+          }
+        },
+        {
+          "type": "check",
+          "title": "Đen có thể chạy ra B19 để cứu ba quân không?",
+          "text": "Sau khi Trắng bắt lại ở D19, chuỗi Đen tại C19 chỉ còn một khí. Đen chạy ra B19 thì chỉ còn khí A19. Trắng đi vào đó sẽ bắt cả bốn quân. Hãy tính cả nguy cơ này khi cân nhắc có nên đáp nước dọa ko."
+        },
+        {
+          "type": "diagram",
+          "example": "ignoreThreat",
+          "title": "Bỏ qua lời đe dọa để kết thúc ko",
+          "notes": [
+            "Vẫn thế ban đầu. Đen bắt ko ở biên trên, lần này dự định bỏ quân ở nơi khác.",
+            "Hãy cầm Trắng đi S4 để dọa bắt ba quân như trước.",
+            "Hãy bỏ qua lời đe dọa. Tìm khí cuối của nhóm Trắng F19 để kết thúc ko bằng cách bắt ba quân.",
+            "Trắng không thể bắt lại ko nữa. Hãy thực hiện lời đe dọa ban đầu ở góc dưới bên phải.",
+            "Trắng bắt ba quân. Đen đã bắt tổng cộng bốn, tính cả nước bắt ko ban đầu. Hãy so khoảng trống vừa mở ra, độ an toàn của các nhóm lân cận và quyền đi tiếp."
+          ],
+          "alternatives": {
+            "0": {
+              "G19": "Sau G19, nếu Trắng đi E19 thì sẽ tự sát, nhưng đi B19 lại bắt được ba quân. Hãy thử cho Đen đi E19 trước."
+            },
+            "2": {
+              "Q5": "Q5 cứu chuỗi như hình đầu. Để thử đổi chác, hãy tìm nước bắt quân ở biên trên."
+            }
+          }
+        },
+        {
+          "type": "check",
+          "title": "Bắt nhiều quân hơn có đồng nghĩa với đổi có lợi?",
+          "text": "Hãy tính những gì còn lại trên bàn sau mỗi kết quả. Web không cộng thêm điểm tù binh. Nước dọa có thể rất giá trị nếu nước tiếp theo chia cắt nhóm, phá một vùng đất lớn hoặc giúp giữ tiên thủ."
+        },
+        {
+          "type": "paragraph",
+          "text": "Ván tới, hãy chọn một quyết định để xem lại. Ghi nước mình đã đi, nước đáp dự đoán và một phương án khác. Thử lại cả hai đến khi bạn giải thích được mỗi bên đã được gì."
+        }
+      ],
+      "chapters": [
+        10,
+        8
+      ]
     }
   ],
   "sources": [
@@ -910,6 +1172,12 @@
       "title": "Hiệp hội Cờ vây Anh · Giải đấu đầu tiên",
       "description": "Cách dùng đồng hồ, ứng xử và xử lý tranh chấp khi thi đấu.",
       "url": "https://britgo.org/tournaments/1st"
+    },
+    {
+      "id": "bga-invasion",
+      "title": "British Go Journal số 160 · Xâm nhập tam tam",
+      "description": "Chris Oliver, trang 8. So sánh hai hướng chặn và xét ảnh hưởng của quân hỗ trợ đến giá trị của bức tường.",
+      "url": "https://www.britgo.org/files/bgj/bgj160.pdf#page=10"
     }
   ]
 }

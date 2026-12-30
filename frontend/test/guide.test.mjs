@@ -12,7 +12,7 @@ const coords = text => text.match(/\b[A-HJ-T]\d{1,2}\b/g)?.sort();
 
 test("both guides link to the same 17 lessons and explain every step of every example", () => {
   const examples = new Set();
-  assert.equal(english.sections.length, 17);
+  assert.equal(english.sections.length, 21);
   assert.equal(vietnamese.sections.length, english.sections.length);
   assert.deepEqual(english.sections.slice(0, 13).map(section => section.id), [
     "muc-tieu-va-ban-co", "bat-dau-va-luot-di", "nhom-khi-va-atari", "bat-quan", "luat-nuoc-di",
@@ -44,12 +44,12 @@ test("both guides link to the same 17 lessons and explain every step of every ex
     }
   }
   assert.deepEqual(examples, new Set(Object.keys(guideExamples)));
-  assert.equal(examples.size, 24);
+  assert.equal(examples.size, 32);
 });
 
 test("each practice path has four paired exercises with legal, localized alternatives", () => {
   const practice = english.sections.slice(13);
-  assert.deepEqual(practice.filter(section => section.path).map(section => section.id), ["cuu-quan-9x9"]);
+  assert.deepEqual(practice.filter(section => section.path).map(section => section.id), ["cuu-quan-9x9", "huong-choi-19x19"]);
   for (const [index, section] of practice.entries()) {
     const translation = vietnamese.sections[index + 13];
     assert.ok(section.chapters.length);
@@ -63,7 +63,7 @@ test("each practice path has four paired exercises with legal, localized alterna
       const example = guideExamples[block.example];
       const line = getGuideLine(example);
       const { size } = line[0];
-      assert.equal(size, 9);
+      assert.equal(size, index < 4 ? 9 : 19);
       assert.deepEqual(Object.keys(translated.alternatives), Object.keys(block.alternatives));
       for (const [step, replies] of Object.entries(block.alternatives)) {
         const colors = example.first === "white" ? ["white", "black"] : ["black", "white"];
@@ -112,6 +112,25 @@ test("the vital points in a straight three and straight four give different outc
   for (const [step, eyes] of [[2, ["D9", "G9"]], [4, ["E9", "G9"]]]) {
     for (const eye of eyes) assert.equal(playStudyMove(four[step], getPosition(eye, 9), "black").error, "suicide");
   }
+});
+
+test("a whole-board threat changes who can recapture the ko", () => {
+  const urgent = getGuideLine(guideExamples.urgent);
+  assert.equal(getStudyLine(urgent[0], ["K17", "Q5"]).at(-1).captured, 3);
+  assert.deepEqual(getGroup(urgent[1].board, getPosition("P5", 19)).liberties, new Set(["O5"]));
+  assert.equal(urgent[2].liberties.size, 3);
+  const answer = getGuideLine(guideExamples.answerThreat);
+  const ignore = getGuideLine(guideExamples.ignoreThreat);
+  const premature = getStudyLine(answer[0], ["G19", "B19"]);
+  assert.equal(playStudyMove(premature[1], getPosition("E19", 19), "white").error, "suicide");
+  assert.equal(premature[2].captured, 3);
+  assert.deepEqual(answer[2], ignore[2]);
+  assert.equal(playStudyMove(answer[1], getPosition("D19", 19), "white").error, "ko");
+  assert.equal(playStudyMove(answer[4], getPosition("E19", 19), "black").error, "ko");
+  assert.deepEqual(getGroup(answer[4].board, getPosition("C19", 19)).liberties, new Set(["B19"]));
+  assert.equal(getStudyLine(answer[4], ["B19", "A19"]).at(-1).captured, 4);
+  assert.deepEqual(answer.slice(1).map(position => position.captured), [1, 0, 0, 1]);
+  assert.deepEqual(ignore.slice(1).map(position => position.captured), [1, 0, 3, 3]);
 });
 
 test("group liberties, captures, eyes and tactical continuations match the examples", () => {

@@ -866,6 +866,268 @@
       "chapters": [
         1
       ]
+    },
+    {
+      "id": "huong-choi-19x19",
+      "title": "18. Big moves and urgent moves",
+      "path": "Intermediate · 19×19",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "On 19×19, look beyond the last move. Find any groups in immediate danger, then compare points both players want. In the first position, focus on the top side. In the second, scan the whole board before you move."
+        },
+        {
+          "type": "diagram",
+          "example": "wholeBoard",
+          "title": "Split the open side",
+          "notes": [
+            "Black wants to expand from the right and limit White’s growth from the left. Find the midpoint on the third line between D17 and Q17. The columns skip I.",
+            "If White had played here, White could build toward D17. Instead, White extends from the left, leaving one empty point between the two colors.",
+            "White has room along the edge. Jump one space from K17 toward the center to give Black’s side more depth.",
+            "K15 and Q15 face each other. This framework, or moyo, has room to grow. White can still enter or press from outside, so keep its potential separate from secure points."
+          ],
+          "alternatives": {
+            "0": {
+              "D4": "D4 takes a large empty corner. For this exercise compare moves on the top side alone. Where could White expand there first?",
+              "K16": "K16 is higher and faces the center. Try the same column on the third line, level with the two corner stones."
+            },
+            "2": {
+              "K16": "K16 extends solidly. Leave that intersection empty and jump one point farther toward the center."
+            }
+          }
+        },
+        {
+          "type": "diagram",
+          "example": "urgent",
+          "title": "Same top side, new danger",
+          "notes": [
+            "The top is unchanged. Which black chain in the lower right will disappear in one more move? Save it by connecting to support.",
+            "Black saved the three stones from P4 to R4. White’s P5 is now in atari. Find White’s only extension.",
+            "White escapes with three liberties. Black can look back at the top now. Check the safety of both groups again before leaving this fight."
+          ],
+          "alternatives": {
+            "0": {
+              "K17": "K17 is still big, but White can take three stones at Q5. Try taking that point first.",
+              "O5": "O5 takes a liberty from White but leaves the black chain in atari. White can capture at Q5."
+            }
+          }
+        },
+        {
+          "type": "check",
+          "title": "Should you always rescue a group in atari?",
+          "text": "Compare the cost of losing it with the gain elsewhere. Here one move saves three stones, joins them to support and threatens White. A lone stone that has already done its job can be a good sacrifice."
+        }
+      ],
+      "chapters": [
+        4,
+        17
+      ]
+    },
+    {
+      "id": "chon-dinh-thuc",
+      "title": "19. Choose a joseki for this board",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A joseki is a studied local sequence that can give both sides a fair result. Compare what each player gets and which nearby stones help. The two examples start from different approaches. Each shows one possible continuation."
+        },
+        {
+          "type": "diagram",
+          "example": "starReply",
+          "title": "Develop the right side",
+          "notes": [
+            "White approaches the star point at Q16 from O17. Answer with a small knight’s move, two rows down and one column right.",
+            "Black is ready to extend down the right. White probes the corner on the second line, directly above Q16.",
+            "A diagonal move from Q16 toward the corner guards the right side. Find it before revealing the answer.",
+            "White can give O17 a base along the top. Leave two empty intersections and extend to the left.",
+            "White made room on the top. Black can develop the right. Imagine a strong white wall farther down the right side. How much room would Black still have?"
+          ],
+          "alternatives": {
+            "0": {
+              "Q14": "Q14 is a one-space jump. A knight’s move lands one column closer to the right edge."
+            },
+            "3": {
+              "M17": "M17 leaves only N17 empty. Leave two open intersections to give the white pair more room."
+            }
+          }
+        },
+        {
+          "type": "diagram",
+          "example": "pincer",
+          "title": "Use support on the far side",
+          "notes": [
+            "White has pincered P17 between N17 and R16. Locate Black’s G17 before you start. Jump one space from P17 toward the center.",
+            "P15 gives Black room to run. In this line White develops the right with a knight’s move from R16.",
+            "Black can now turn toward White’s N17. Play diagonally down and left from that white stone.",
+            "Black limits White’s route toward the center. White leans on P17 from the right.",
+            "White is pressing from Q17. Extend one point toward the top edge with Black.",
+            "Black has room along the edge. White turns back to N17 and extends one point left.",
+            "White is moving toward G17. Extend Black’s M16 to the left, keeping White near the edge.",
+            "White can extend along the third line directly above the last black stone.",
+            "Look ahead toward G17. Push once more to the left on the fourth line.",
+            "Black has a three-stone wall. Now White turns back and pushes down from N17.",
+            "White is trying to come out. Block directly below N16.",
+            "White now jumps one space left from L17. Look at the distance to the black stone ahead.",
+            "White is approaching G17. Before attacking, guard the cutting point to the right of N16.",
+            "O16 guards the cut. White has less room to run along the top because G17 is already there. Replay the line imagining G17 is white. Who would the chase help?"
+          ],
+          "alternatives": {
+            "0": {
+              "P16": "P16 stays connected but moves only one step. Skip that point to give the pincered stone more room."
+            },
+            "12": {
+              "H17": "H17 would narrow White’s space immediately. First check whether White can split Black by pushing through O16."
+            }
+          }
+        },
+        {
+          "type": "check",
+          "title": "What changes if the supporting stone changes color?",
+          "text": "A white stone at G17 could help White settle along the top. Before choosing a long variation, picture the final direction of play and identify which player has friends there."
+        }
+      ],
+      "chapters": [
+        12,
+        16,
+        17
+      ]
+    },
+    {
+      "id": "xam-nhap-hay-giam-dat",
+      "title": "20. Invade or reduce?",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "An invasion goes inside a framework. Plan how the new stones will live or escape. A reduction presses from near the boundary. Compare the points you can take with the strength you give your opponent outside."
+        },
+        {
+          "type": "diagram",
+          "example": "invasion",
+          "title": "Take the corner at 3–3",
+          "notes": [
+            "White’s D4 leaves the corner open. Count three lines in from each edge in the lower left. Invade there as Black.",
+            "White can block on either side. In this traditional line, block on the right to build toward the white stone at K4.",
+            "Black needs room along the left. Extend directly up from C3.",
+            "White bends around the pair. This diagonal turn from D4, called a hane, puts a stone just above C4.",
+            "Black bends back on the second line, just left of White’s last move.",
+            "White extends straight up to keep Black near the edge and protect the outside.",
+            "Black needs space for eyes. Extend up the second line from B5.",
+            "White stays one step ahead. Extend up the third line once more.",
+            "Black turns to the bottom. Play directly below D3 to threaten to slip behind the white stones.",
+            "White closes that route from the right. Stay on the second line.",
+            "Black connects D2 to the corner. Find the point touching both D2 and C3.",
+            "White reinforces the outside with a diagonal move up and right from E2.",
+            "Black has room to live in the corner and can play elsewhere. White’s wall can work with K4. Before invading, ask what White could attack with that strength."
+          ],
+          "alternatives": {
+            "0": {
+              "C4": "C4 attaches to the star-point stone. For the direct invasion, move one line closer to the bottom."
+            },
+            "1": {
+              "C4": "Blocking at C4 is another option. It steers the fight toward the bottom. Compare it with blocking on the side of K4."
+            }
+          }
+        },
+        {
+          "type": "diagram",
+          "example": "reduction",
+          "title": "Limit the framework from outside",
+          "notes": [
+            "White has room to expand along the top. Find a shoulder hit one step diagonally from K17, toward the center and to the right.",
+            "Black presses from the fourth line. White extends right from K17 to keep the edge.",
+            "Keep pressing along the fourth line. Extend to the right.",
+            "White changes direction to limit Black on the left. Try a knight’s move from K17 toward the lower left.",
+            "Give Black access to the center. From L16, leave two empty points and jump straight down.",
+            "White keeps space beside the edge. Black has held down part of the framework and has a route toward the center. Compare that with having to live inside a corner."
+          ],
+          "alternatives": {
+            "0": {
+              "K16": "K16 touches the white stone. A shoulder hit presses diagonally, one column farther right here.",
+              "L17": "L17 starts a contact fight on the third line. Look one line closer to the center."
+            }
+          }
+        },
+        {
+          "type": "check",
+          "title": "When could taking the corner help White too much?",
+          "text": "Look for weak black stones facing the new white wall. If White can attack them while building territory, consider a shallower move or settle those stones first. The 3–3 example adapts Chris Oliver’s diagram in British Go Journal 160, page 8, with colors reversed."
+        }
+      ],
+      "chapters": [
+        12,
+        15
+      ]
+    },
+    {
+      "id": "doi-ko-19x19",
+      "title": "21. Answer a ko threat or trade?",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A ko threat is a move elsewhere with a costly follow-up if ignored. Read two endings before taking the ko. What will you lose by answering? What will the opponent gain if you ignore the threat? Play the same starting position both ways."
+        },
+        {
+          "type": "diagram",
+          "example": "answerThreat",
+          "title": "Answer and allow the recapture",
+          "notes": [
+            "At the top left, take the single white stone at D19. Check how many liberties the capturing stone will have.",
+            "Try D19 as White to test the ko rule. Then look in the lower right. From the right of R4, threaten three stones at once.",
+            "White threatens to take the chain from P4 to R4. Connect it to the stones above.",
+            "Black has saved the chain. The board has changed. Take the ko back as White.",
+            "White captures one stone and puts three more in atari. Try E19. To fight on, Black can look for a threat elsewhere. White may ignore it."
+          ],
+          "alternatives": {
+            "0": {
+              "G19": "G19 leaves White a liberty at E19. White can take three black stones at B19. Capture the lone white stone first."
+            },
+            "1": {
+              "Q5": "Q5 also threatens the chain, but Black can extend at S4. Start from the outside to see the connection Black has to consider."
+            },
+            "2": {
+              "G19": "That wins the local ko and lets White take three stones. Try that trade in the next diagram. Here, save the chain."
+            }
+          }
+        },
+        {
+          "type": "check",
+          "title": "Can Black save the three stones by extending to B19?",
+          "text": "After White takes back at D19, the black chain at C19 has just one liberty. Extending to B19 leaves only A19, where White can take all four. Count this risk when you decide whether to answer the threat."
+        },
+        {
+          "type": "diagram",
+          "example": "ignoreThreat",
+          "title": "Ignore the threat and finish the ko",
+          "notes": [
+            "Use the same start. Black takes the ko on the top edge, this time planning to give up stones elsewhere.",
+            "As White, threaten the three stones again at S4.",
+            "Ignore the threat. Find the last liberty of White’s F19 group to end the ko by capturing three stones.",
+            "White can no longer take back the ko. Follow through on the original threat in the lower right.",
+            "White captures three. Black took four in all, including the first ko capture. Compare the space opened up, the safety of nearby groups and who plays next."
+          ],
+          "alternatives": {
+            "0": {
+              "G19": "After G19, White would commit suicide at E19 but can take three stones at B19. Try E19 first as Black."
+            },
+            "2": {
+              "Q5": "Q5 saves the chain as in the first diagram. To try the trade, look for a capture on the top edge."
+            }
+          }
+        },
+        {
+          "type": "check",
+          "title": "Does the larger capture decide who won the trade?",
+          "text": "Count what each outcome leaves on the board. The app awards no extra points for prisoners. A threat can be worth more if the follow-up separates groups, destroys a large area or lets you keep the initiative."
+        },
+        {
+          "type": "paragraph",
+          "text": "In your next game, pick one decision to review. Write down the move you chose, the reply you expected and one alternative. Replay both until you can say what each side gained."
+        }
+      ],
+      "chapters": [
+        10,
+        8
+      ]
     }
   ],
   "sources": [
@@ -910,6 +1172,12 @@
       "title": "British Go Association · Your first tournament",
       "description": "Practical advice for clocks, conduct and disputes at a tournament.",
       "url": "https://britgo.org/tournaments/1st"
+    },
+    {
+      "id": "bga-invasion",
+      "title": "British Go Journal 160 · The 3–3 invasion",
+      "description": "Chris Oliver, page 8. Compare the two blocking directions and how supporting stones affect the value of a wall.",
+      "url": "https://www.britgo.org/files/bgj/bgj160.pdf#page=10"
     }
   ]
 }

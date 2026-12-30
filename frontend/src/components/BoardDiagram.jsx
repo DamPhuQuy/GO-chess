@@ -15,6 +15,8 @@ export default function BoardDiagram({ block }) {
     `go-guide-${block.example}`, line, example.first,
   );
   const isScore = block.example === "score";
+  const isLargeBoard = position.size === 19;
+  const shouldConfirmPlacement = isLargeBoard && window.matchMedia("(pointer: coarse), (max-width: 600px)").matches;
   const canPlay = canContinue || example.canTest === true;
   let marks = step ? null : example.marks;
   if (isScore && !isTerritoryVisible) marks = null;
@@ -33,10 +35,10 @@ export default function BoardDiagram({ block }) {
   }
 
   return (
-    <figure className="guide-example">
+    <figure className={isLargeBoard ? "guide-example guide-example--large" : "guide-example"}>
       <div>
         <GoBoard gameState={{ ...position, moveNumber: step }} cellPrefix={block.example} label={block.title} describedBy={`${block.example}-note`}
-          toMove={color} marks={marks} canPlay={canPlay} onMove={tryMove} />
+          toMove={color} marks={marks} canPlay={canPlay} shouldConfirmPlacement={shouldConfirmPlacement} onMove={tryMove} />
       </div>
       <figcaption>
         <h3>{block.title}</h3>
@@ -50,6 +52,7 @@ export default function BoardDiagram({ block }) {
           {feedback && <p className="exercise-feedback">{getFeedback()}</p>}
           <p>{block.notes[isScore && isTerritoryVisible ? 1 : step]}</p>
         </div>
+        {shouldConfirmPlacement && !step && !feedback && <p>{t("Tap a point, then confirm below the board.", "Chạm chọn điểm rồi xác nhận dưới bàn.")}</p>}
         {isScore ? (
           <button className="button button--secondary" type="button" aria-pressed={isTerritoryVisible} onClick={() => setTerritoryVisible(!isTerritoryVisible)}>
             {isTerritoryVisible ? t("Hide territory", "Ẩn đất") : t("Show territory", "Hiện đất")}

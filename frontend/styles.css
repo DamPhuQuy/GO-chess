@@ -1447,6 +1447,11 @@ h3 {
   border-block: 1px solid var(--line);
 }
 
+.guide-example--large {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  align-items: start;
+}
+
 @container (max-width: 650px) {
   .guide-example {
     grid-template-columns: minmax(0, 1fr);
@@ -1455,6 +1460,10 @@ h3 {
   .guide-example > div {
     width: min(100%, 410px);
     justify-self: center;
+  }
+
+  .guide-example--large > div {
+    width: min(100%, 540px);
   }
 }
 

@@ -3,6 +3,11 @@ import { chapters, getExerciseLine } from "./textbook.js";
 
 const chase = { black: "E6 E7 F5 G5", white: "F6" };
 const rescue = { black: "C5 D5 E6 F5", white: "B5 C6 D6 C4 E5 D3" };
+const koFight = {
+  size: 19,
+  black: "C19 C18 D18 G18 E17 F17 G17 P4 Q4 R4 Q6 P6",
+  white: "D19 F19 B18 E18 F18 B17 C17 D17 O4 P3 Q3 R3 P5 R5",
+};
 
 export const guideExamples = {
   opening: { moves: "C7 G3 E5", shouldShowLiberties: true },
@@ -63,6 +68,19 @@ export const guideExamples = {
     first: "white",
     moves: "E5",
   },
+  wholeBoard: { chapter: 17, moves: "K17 H17 K15" },
+  urgent: {
+    size: 19,
+    black: "Q17 Q15 P4 Q4 R4 O6 P6 Q6",
+    white: "D17 C15 O4 P3 Q3 R3 P5 R5 S4",
+    moves: "Q5 O5",
+  },
+  starReply: { chapter: 12, moves: "R14 Q18 R17 L17" },
+  pincer: { chapter: 16, moves: "P15 Q14 M16 Q17 P18 M17 L16 L17 K16 N16 N15 J17 O16" },
+  invasion: { size: 19, black: "D16 Q4", white: "D4 K4 Q16", moves: "C3 D3 C4 C5 B5 C6 B6 C7 D2 E2 C2 F3" },
+  reduction: { chapter: 15, moves: "L16 L17 M16 J15 L13" },
+  answerThreat: { ...koFight, moves: "E19 S4 Q5 D19", canTest: true },
+  ignoreThreat: { ...koFight, moves: "E19 S4 G19 Q5" },
 };
 
 export function getGuideLine(example) {
