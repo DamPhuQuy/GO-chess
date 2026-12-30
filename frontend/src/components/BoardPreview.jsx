@@ -1,12 +1,10 @@
-const PREVIEW_SIZE = 9;
-const VIEWBOX_SIZE = 1000;
-const BOARD_INSET = 100;
+const SPACING = 100;
 const BLACK_STONES = [[2, 2], [3, 3], [4, 4], [5, 2], [6, 5]];
 const WHITE_STONES = [[3, 2], [5, 4], [4, 5], [6, 3]];
 const LAST_MOVE = [6, 3];
 
 function getCoordinate(index) {
-  return BOARD_INSET + index * ((VIEWBOX_SIZE - BOARD_INSET * 2) / (PREVIEW_SIZE - 1));
+  return (index + 1) * SPACING;
 }
 
 function renderStones(stones, color) {
@@ -25,9 +23,11 @@ function renderStones(stones, color) {
   ));
 }
 
-export default function BoardPreview() {
-  const intersections = Array.from({ length: PREVIEW_SIZE }, (_, index) => index);
-  const starPoints = [2, 4, 6];
+export default function BoardPreview({ boardSize }) {
+  const viewBoxSize = getCoordinate(boardSize);
+  const intersections = Array.from({ length: boardSize }, (_, index) => index);
+  const starPoints = boardSize === 9 ? [2, 4, 6] : [3, 9, 15];
+  const offset = (boardSize - 9) * SPACING / 2;
 
   return (
     <div
@@ -36,22 +36,22 @@ export default function BoardPreview() {
       data-moment-opts='{"rest":[0.72,0.28],"radius":320,"grid":false}'
       aria-hidden="true"
     >
-      <svg viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`} focusable="false">
-        <rect className="preview-board-wood" width={VIEWBOX_SIZE} height={VIEWBOX_SIZE} />
+      <svg viewBox={`0 0 ${viewBoxSize} ${viewBoxSize}`} focusable="false">
+        <rect className="preview-board-wood" width={viewBoxSize} height={viewBoxSize} />
         <g className="preview-board-lines">
           {intersections.map((index) => (
             <g key={index}>
               <line
-                x1={BOARD_INSET}
+                x1={SPACING}
                 y1={getCoordinate(index)}
-                x2={VIEWBOX_SIZE - BOARD_INSET}
+                x2={viewBoxSize - SPACING}
                 y2={getCoordinate(index)}
               />
               <line
                 x1={getCoordinate(index)}
-                y1={BOARD_INSET}
+                y1={SPACING}
                 x2={getCoordinate(index)}
-                y2={VIEWBOX_SIZE - BOARD_INSET}
+                y2={viewBoxSize - SPACING}
               />
             </g>
           ))}
@@ -61,7 +61,7 @@ export default function BoardPreview() {
             <circle key={`${x}-${y}`} cx={getCoordinate(x)} cy={getCoordinate(y)} r="10" />
           )))}
         </g>
-        <g className="preview-stones">
+        <g className="preview-stones" transform={`translate(${offset} ${offset})`}>
           {renderStones(BLACK_STONES, "black")}
           {renderStones(WHITE_STONES, "white")}
         </g>

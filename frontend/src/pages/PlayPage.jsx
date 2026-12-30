@@ -296,7 +296,7 @@ function SetupPage() {
               <span className="preview-ring" aria-hidden="true" />
               <span>Bàn cờ · {boardSize}×{boardSize} · {opponentType === "BOT" ? "Máy" : "Đối kháng"}</span>
             </div>
-            <BoardPreview />
+            <BoardPreview boardSize={boardSize} />
           </aside>
         </div>
       </section>

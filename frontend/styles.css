@@ -921,6 +921,100 @@ h3 {
   fill: var(--board);
 }
 
+.board-labels {
+  fill: #392812;
+  font-weight: 600;
+}
+
+.board-options,
+.move-confirmation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 20px;
+  margin: 6px auto;
+  font-size: 14px;
+}
+
+.board-options label {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.board-options input {
+  margin: 0;
+  width: 17px;
+  height: 17px;
+  accent-color: var(--accent);
+}
+
+.move-confirmation {
+  margin-top: 12px;
+}
+
+.board-coordinate {
+  position: absolute;
+  right: 3px;
+  bottom: 3px;
+  border-radius: 4px;
+  padding: 1px 6px;
+  background: var(--surface);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.go-board:focus-visible .board-coordinate {
+  top: clamp(17px, var(--cursor-top), 100% - 17px);
+  left: var(--readout-x);
+  right: auto;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+.board-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 20px;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 0;
+}
+
+.board-coordinate[data-top="true"] {
+  top: 3px;
+  bottom: auto;
+}
+
+.go-board:not(:focus-visible):not(.is-aiming) .board-coordinate,
+.go-board:not(:focus-visible):not(.is-aiming) .go-board-active-point {
+  visibility: hidden;
+}
+
+.go-board .pending-stone {
+  opacity: .7;
+  stroke: var(--board-line);
+  stroke-width: 5;
+  stroke-dasharray: 7 5;
+}
+
+.liberty-mark {
+  fill: #146351;
+  stroke: #fff4c7;
+  stroke-width: 4;
+}
+
+.neutral-mark {
+  stroke: #8d2418;
+  stroke-width: 7;
+}
+
 .go-board-lines line {
   stroke: var(--board-line);
   stroke-width: 2.8;
@@ -943,9 +1037,9 @@ h3 {
 }
 
 .go-last-move-marker {
-  fill: #f7efdc;
-  stroke: #20180e;
-  stroke-width: 2.5;
+  fill: #be321f;
+  stroke: #fff7e6;
+  stroke-width: 3;
 }
 
 .go-board-active-point circle {
@@ -1727,9 +1821,8 @@ h3 {
   *,
   *::before,
   *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+    animation: none !important;
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+    transition: none !important;
   }
 }
