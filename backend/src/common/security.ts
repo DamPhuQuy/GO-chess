@@ -8,7 +8,7 @@ const SALT_ROUNDS = 10;
  */
 export function hashPassword(password: string): string {
   if (Buffer.byteLength(password) > 72) {
-    throw new BadRequestException('Mật khẩu không được vượt quá 72 byte UTF-8.');
+    throw new BadRequestException('Passwords cannot exceed 72 bytes in UTF-8.');
   }
   return bcrypt.hashSync(password, SALT_ROUNDS);
 }

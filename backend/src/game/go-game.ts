@@ -237,7 +237,7 @@ export class GoGame {
 
   play(color: Stone, move: GameMove): void {
     if (this.status !== 'active') {
-      throw new GameRuleError('the game has finished');
+      throw new GameRuleError('The game is over.');
     }
     if (color !== this.toMove) {
       throw new GameRuleError("it is not this color's turn");
@@ -274,13 +274,13 @@ export class GoGame {
 
   previewMove(color: Stone, position: Position): MovePreview {
     if (color !== Stone.Black && color !== Stone.White) {
-      throw new GameRuleError("it is not this color's turn");
+      throw new GameRuleError('Wait for your turn.');
     }
     if (!this.isOnBoard(position)) {
-      throw new GameRuleError('intersection is outside the board');
+      throw new GameRuleError('Choose an intersection on the board.');
     }
     if (this.board[position.y][position.x] !== Stone.Empty) {
-      throw new GameRuleError('intersection is already occupied');
+      throw new GameRuleError(`${positionToGtpCoord(position, this.size)} is occupied. Choose an empty point.`);
     }
 
     const candidateBoard = this.cloneBoard(this.board);
@@ -304,13 +304,13 @@ export class GoGame {
 
     const ownGroup = this.collectGroup(candidateBoard, position);
     if (ownGroup.liberties === 0) {
-      throw new GameRuleError('suicide moves are not allowed');
+      throw new GameRuleError(`Suicide at ${positionToGtpCoord(position, this.size)}. Choose a move that leaves your group at least one liberty.`);
     }
     if (
       this.boardBeforeLastMove &&
       this.isSameBoardPosition(candidateBoard, this.boardBeforeLastMove)
     ) {
-      throw new GameRuleError('move repeats the previous board position');
+      throw new GameRuleError(`Ko at ${positionToGtpCoord(position, this.size)}. Play elsewhere before recapturing.`);
     }
 
     return {

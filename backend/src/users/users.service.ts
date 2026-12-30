@@ -24,7 +24,7 @@ export class UsersService {
   registerUser(dto: CreateUserDto): UserPublicProfile {
     const existing = this.userRepository.findByUsername(dto.username);
     if (existing) {
-      throw new ConflictException('Tên người chơi đã được sử dụng.');
+      throw new ConflictException('That username is taken. Try another one.');
     }
 
     const passwordHash = hashPassword(dto.password);
@@ -40,7 +40,7 @@ export class UsersService {
   login(dto: CreateUserDto): UserPublicProfile {
     const user = this.userRepository.findByUsername(dto.username);
     if (!user || !verifyPassword(dto.password, user.password_hash)) {
-      throw new UnauthorizedException('Tên người chơi hoặc mật khẩu không đúng.');
+      throw new UnauthorizedException('Incorrect username or password.');
     }
     const { password_hash: _omitted, ...profile } = user;
     return profile;

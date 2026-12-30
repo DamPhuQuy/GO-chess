@@ -73,7 +73,7 @@ export class UsersController {
 
   private requireOwner(id: string, cookie?: string): void {
     const userId = this.usersService.getSessionUserId(cookie);
-    if (!userId) throw new UnauthorizedException('Hãy đăng nhập để tiếp tục.');
-    if (id !== userId) throw new ForbiddenException('Bạn không thể xem hồ sơ này.');
+    if (!userId) throw new UnauthorizedException('Sign in to continue.');
+    if (id !== userId) throw new ForbiddenException('You do not have access to this profile.');
   }
 }

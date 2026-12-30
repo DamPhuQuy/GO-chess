@@ -135,7 +135,8 @@ test('logout revokes the cookie and login restores only the verified profile', a
   assert.equal((await request('users/me', 200, player.cookie)).user.id, player.id);
   await request('users/logout', 204, player.cookie, {});
   assert.equal((await request('users/me', 200, player.cookie)).user, null);
-  await request('users/login', 401, '', { ...credentials, password: 'incorrect' });
+  const failedLogin = await request('users/login', 401, '', { ...credentials, password: 'incorrect' });
+  assert.equal(failedLogin.error, 'Incorrect username or password.');
   const signedIn = await request('users/login', 200, '', credentials);
   assert.equal(signedIn.id, player.id);
   assert.notEqual(signedIn.cookie, player.cookie);
@@ -173,7 +174,8 @@ test('only the host can cancel a waiting room and only participants can play', a
   await request('games/join', 400, host.cookie, invite);
   await request('games/join', 401, '', invite);
   await request('games/join', 400, guest.cookie, { ...invite, playerId: outsider.id });
-  await request('games/join', 400, guest.cookie, { ...invite, password: 'incorrect' });
+  const wrongPassword = await request('games/join', 400, guest.cookie, { ...invite, password: 'incorrect' });
+  assert.equal(wrongPassword.error, 'Incorrect room password.');
   const joined = await request('games/join', 200, guest.cookie, invite);
   assert.equal(joined.blackPlayerId, host.id);
   assert.equal(joined.whitePlayerId, guest.id);

@@ -41,13 +41,13 @@ export class GameService {
     const gameMode: GameMode = dto.gameMode ?? 'PUBLIC';
 
     if (opponentType === 'HUMAN' && !creatorId) {
-      throw new UnauthorizedException('Hãy đăng nhập để tạo phòng.');
+      throw new UnauthorizedException('Sign in to create a room.');
     }
 
     let passwordGameHash: string | null = null;
     if (gameMode === 'PRIVATE') {
       if (!dto.password || dto.password.trim().length === 0) {
-        throw new BadRequestException('Hãy đặt mật khẩu cho phòng riêng.');
+        throw new BadRequestException('Set a password for your private room.');
       }
       passwordGameHash = hashPassword(dto.password);
     }
@@ -116,43 +116,43 @@ export class GameService {
   getGameByInviteCode(inviteCode: string, playerId: string | null): GameSnapshot {
     const record = this.gameRepository.findByInviteCode(inviteCode);
     if (!record || record.opponent_type !== 'HUMAN') {
-      throw new NotFoundException('Không tìm thấy phòng.');
+      throw new NotFoundException('Room not found.');
     }
     return this.getGame(record.id, playerId);
   }
 
   cancelRoom(gameId: string, playerId: string | null): void {
-    if (!playerId) throw new UnauthorizedException('Hãy đăng nhập để hủy phòng.');
+    if (!playerId) throw new UnauthorizedException('Sign in to cancel the room.');
     const record = this.gameRepository.findById(gameId);
-    if (!record || record.status === 'CANCELLED') throw new NotFoundException('Không tìm thấy phòng.');
-    if (record.creator_id !== playerId) throw new ForbiddenException('Chỉ chủ phòng mới được hủy.');
+    if (!record || record.status === 'CANCELLED') throw new NotFoundException('Room not found.');
+    if (record.creator_id !== playerId) throw new ForbiddenException('Only the host can cancel this room.');
     if (!this.gameRepository.cancelWaitingRoom(gameId, playerId)) {
-      throw new BadRequestException('Chỉ có thể hủy phòng đang chờ đối thủ.');
+      throw new BadRequestException('You can only cancel a room while waiting for an opponent.');
     }
     this.gamesById.delete(gameId);
   }
 
   joinGame(dto: JoinGameDto, playerId: string | null): GameSnapshot {
-    if (!playerId) throw new UnauthorizedException('Hãy đăng nhập để vào phòng.');
+    if (!playerId) throw new UnauthorizedException('Sign in to join a room.');
     const record = this.gameRepository.findByInviteCode(dto.inviteCode);
     if (!record || record.status !== 'ACTIVE' || record.opponent_type !== 'HUMAN') {
-      throw new NotFoundException('Không tìm thấy phòng đang mở.');
+      throw new NotFoundException('No open room matches that invite code.');
     }
     if (!record.black_player_id || record.black_player_id === playerId || record.white_player_id) {
-      throw new BadRequestException('Cần hai người chơi khác nhau và phòng còn chỗ trống.');
+      throw new BadRequestException('This room is full or you are already in it.');
     }
 
     if (record.game_mode === 'PRIVATE') {
       if (!dto.password || !record.password_game_hash) {
-        throw new BadRequestException('Vui lòng nhập mật khẩu phòng.');
+        throw new BadRequestException('Enter the room password.');
       }
       if (!verifyPassword(dto.password, record.password_game_hash)) {
-        throw new BadRequestException('Mật khẩu phòng không đúng.');
+        throw new BadRequestException('Incorrect room password.');
       }
     }
 
     if (!this.gameRepository.joinGame(record.id, playerId)) {
-      throw new BadRequestException('Phòng không còn trống.');
+      throw new BadRequestException('This room is full.');
     }
     this.gamesById.get(record.id)?.setMetadata({ whitePlayerId: playerId });
     return this.getGame(record.id, playerId);
@@ -209,12 +209,12 @@ export class GameService {
   private findGame(gameId: string, playerId: string | null): GoGame {
     const record = this.gameRepository.findById(gameId);
     if (!record || record.status === 'CANCELLED') {
-      throw new NotFoundException('Không tìm thấy ván cờ.');
+      throw new NotFoundException('Game not found.');
     }
     if (record.opponent_type === 'HUMAN' || record.creator_id) {
-      if (!playerId) throw new UnauthorizedException('Hãy đăng nhập để tiếp tục ván.');
+      if (!playerId) throw new UnauthorizedException('Sign in to resume this game.');
       if (playerId !== record.black_player_id && playerId !== record.white_player_id) {
-        throw new ForbiddenException('Bạn không tham gia ván này.');
+        throw new ForbiddenException('You are not a player in this game.');
       }
     }
     const cachedGame = this.gamesById.get(gameId);
@@ -245,7 +245,7 @@ export class GameService {
         }
       } catch (error) {
         this.logger.error(`Could not replay history for game ${gameId}`, error);
-        throw new InternalServerErrorException('Không thể khôi phục ván cờ.');
+        throw new InternalServerErrorException('Could not restore this game.');
       }
     }
 

@@ -1,7 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import BoardPreview from "../components/BoardPreview.jsx";
 import GoBoard from "../components/GoBoard.jsx";
 import { useGameSession } from "../context/GameSessionContext.jsx";
+import { useLanguage } from "../context/LanguageContext.jsx";
+import { getNoticeMessage } from "../messages.js";
 
 const DIFFICULTY_OPTIONS = [
   { id: "beginner", title: "Tập sự", visits: 2 },
@@ -22,15 +24,21 @@ function getDifficultyLabel(difficulty, visits) {
 }
 
 function Notice({ notice }) {
+  const { t } = useLanguage();
+  const message = useRef(null);
+  useLayoutEffect(() => {
+    if (notice?.type === "error") message.current.scrollIntoView({ block: "nearest", behavior: "instant" });
+  }, [notice]);
   if (!notice) return null;
 
   return (
     <p
+      ref={message}
       className={`notice notice--${notice.type}`}
       role={notice.type === "error" ? "alert" : "status"}
       aria-live={notice.type === "error" ? "assertive" : "polite"}
     >
-      {notice.message}
+      {getNoticeMessage(notice, t)}
     </p>
   );
 }
