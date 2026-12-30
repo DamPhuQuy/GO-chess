@@ -3,6 +3,11 @@ import { generateUuidV7 } from '../common/uuidv7.js';
 import { DatabaseService } from './database.service.js';
 import type { GameRecord, UserRecord, UserRole } from './database.types.js';
 
+export interface GameHistoryRecord extends GameRecord {
+  opponent_name: string | null;
+  to_move: 'black' | 'white' | null;
+}
+
 @Injectable()
 export class UserRepository {
   constructor(private readonly databaseService: DatabaseService) {}
@@ -66,7 +71,7 @@ export class UserRepository {
     this.databaseService.db.prepare('DELETE FROM sessions WHERE token_hash = ?').run(tokenHash);
   }
 
-  findWithGames(id: string): { user: UserRecord; games: GameRecord[] } | null {
+  findWithGames(id: string): { user: UserRecord; games: GameHistoryRecord[] } | null {
     const user = this.findById(id);
     if (!user) {
       return null;
@@ -74,11 +79,17 @@ export class UserRepository {
 
     const games = this.databaseService.db
       .prepare(`
-        SELECT * FROM games
-        WHERE (creator_id = ? OR white_player_id = ?) AND status != 'CANCELLED'
-        ORDER BY updated_at DESC
+        SELECT games.*, opponent.username AS opponent_name,
+          CASE WHEN games.status = 'ACTIVE' AND games.white_player_id IS NOT NULL AND json_valid(moves_json)
+            THEN CASE WHEN json_array_length(moves_json) % 2 = 0 THEN 'black' ELSE 'white' END
+          END AS to_move
+        FROM games
+        LEFT JOIN users AS opponent ON opponent.id =
+          CASE WHEN games.black_player_id = ? THEN games.white_player_id ELSE games.black_player_id END
+        WHERE (games.creator_id = ? OR games.white_player_id = ?) AND games.status != 'CANCELLED'
+        ORDER BY games.updated_at DESC
       `)
-      .all(id, id) as unknown as GameRecord[];
+      .all(id, id, id) as unknown as GameHistoryRecord[];
 
     return { user, games };
   }

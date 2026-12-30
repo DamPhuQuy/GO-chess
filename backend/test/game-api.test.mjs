@@ -158,6 +158,9 @@ test('only the host can cancel a waiting room and only participants can play', a
   await request('games', 401, '', settings);
   await request('games', 400, host.cookie, { ...settings, creatorId: outsider.id });
   const waiting = await request('games', 201, host.cookie, settings);
+  const waitingHistory = await request(`users/${host.id}/games`, 200, host.cookie);
+  assert.equal(waitingHistory.games[0].opponent_name, null);
+  assert.equal(waitingHistory.games[0].to_move, null);
   await request(`games/${waiting.id}/cancel`, 403, outsider.cookie, {});
   await request(`games/${waiting.id}/cancel`, 204, host.cookie, {});
   await request(`games/${waiting.id}`, 404, host.cookie);
@@ -182,6 +185,8 @@ test('only the host can cancel a waiting room and only participants can play', a
   await request(actions, 403, outsider.cookie, pass);
   await request(`${actions}?playerId=${host.id}`, 403, guest.cookie, pass);
   assert.equal((await request(actions, 200, host.cookie, pass)).toMove, 'white');
+  const active = await request(`users/${guest.id}/games`, 200, guest.cookie);
+  assert.equal(active.games[0].to_move, 'white');
   const finished = await request(actions, 200, guest.cookie, pass);
   assert.equal(finished.result.reason, 'area_score');
   assert.equal(finished.result.score.whiteKomi, 7.5);
@@ -190,6 +195,8 @@ test('only the host can cancel a waiting room and only participants can play', a
   for (const player of [host, guest]) {
     const history = await request(`users/${player.id}/games`, 200, player.cookie);
     assert.deepEqual(history.games.map((game) => game.id), [room.id]);
+    assert.equal(history.games[0].opponent_name, player === host ? 'white' : 'black');
+    assert.equal(history.games[0].to_move, null);
     assert.ok(!('password_game_hash' in history.games[0]));
   }
 });

@@ -1,12 +1,12 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { ConflictException, Injectable, NotFoundException, UnauthorizedException } from '@nestjs/common';
 import { hashPassword, verifyPassword } from '../common/security.js';
-import type { GameRecord, UserRecord } from '../database/database.types.js';
-import { UserRepository } from '../database/user.repository.js';
+import type { UserRecord } from '../database/database.types.js';
+import { UserRepository, type GameHistoryRecord } from '../database/user.repository.js';
 import { CreateUserDto } from './create-user.dto.js';
 
 export type UserPublicProfile = Omit<UserRecord, 'password_hash'>;
-export type GamePublicRecord = Omit<GameRecord, 'password_game_hash'>;
+export type GamePublicRecord = Omit<GameHistoryRecord, 'password_game_hash'>;
 
 function hashSessionToken(token: string): string {
   return createHash('sha256').update(token).digest('hex');
