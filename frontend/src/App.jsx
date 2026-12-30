@@ -1,9 +1,11 @@
-import { useLayoutEffect } from "react";
-import { Link, Route, Switch, useLocation } from "wouter";
+import { useLayoutEffect, useState } from "react";
+import { Link, Route, Switch, useLocation, useRoute } from "wouter";
 import { GameSessionProvider, useGameSession } from "./context/GameSessionContext.jsx";
 import { LanguageProvider, useLanguage } from "./context/LanguageContext.jsx";
 import DocsPage from "./pages/DocsPage.jsx";
 import PlayPage from "./pages/PlayPage.jsx";
+import TextbookPage from "./pages/TextbookPage.jsx";
+import { getChapters } from "./pages/textbook.js";
 
 function NotFoundPage() {
   const { t } = useLanguage();
@@ -32,13 +34,36 @@ function LanguageSwitch() {
 
 function AppRoutes() {
   const [location] = useLocation();
+  const [isTextbook, params] = useRoute("/learn/:chapter?");
   const { language, t } = useLanguage();
   const { playerColor, playerProfile, logout, isRequestPending, isRestoring } = useGameSession();
+  const chapters = getChapters(language);
+  const chapterNumber = isTextbook && Number(params.chapter ?? 1);
+  const chapter = isTextbook && chapters[chapterNumber - 1];
+  const [textbookPath, setTextbookPath] = useState(() => {
+    try {
+      const saved = Number(sessionStorage.getItem("go-study-chapter"));
+      if (chapters[saved - 1]) return `/learn/${saved}`;
+    } catch {
+      // Tab storage can be unavailable in private browsing.
+    }
+    return "/learn";
+  });
+
+  useLayoutEffect(() => {
+    if (!chapter) return;
+    setTextbookPath(location);
+    try {
+      sessionStorage.setItem("go-study-chapter", chapterNumber);
+    } catch {
+      // Navigation still remembers the chapter until reload.
+    }
+  }, [chapter, chapterNumber, location]);
 
   useLayoutEffect(() => {
     document.documentElement.lang = language;
     const siteTitle = t("Go — Play against KataGo or a friend", "Cờ Vây — chơi cùng KataGo hoặc bạn bè");
-    document.title = siteTitle;
+    document.title = chapter ? `${chapter.title} · ${t("An Introduction to Go", "Nhập môn cờ vây")}` : siteTitle;
     document.querySelector('meta[property="og:title"]').content = siteTitle;
     document.querySelector('meta[name="description"]').content = t(
       "Play Go against KataGo or a friend, learn the rules, and practice with interactive Go problems.",
@@ -48,7 +73,7 @@ function AppRoutes() {
       "Play Go on a 9×9 or 19×19 board. Challenge KataGo or share an invite code with a friend.",
       "Chơi cờ vây trên bàn 9×9 hoặc 19×19. Đấu cùng KataGo hay mời bạn bè bằng mã phòng.",
     );
-  }, [language, t]);
+  }, [language, t, chapter]);
 
   return (
     <div className="app-shell">
@@ -62,6 +87,7 @@ function AppRoutes() {
           <nav className="site-nav" aria-label={t("Main navigation", "Điều hướng chính")}>
             <Link href="/" aria-current={location === "/" ? "page" : undefined}>{t("Play", "Chơi cờ")}</Link>
             <Link href="/docs" aria-current={location === "/docs" ? "page" : undefined}>{t("Rules", "Luật chơi")}</Link>
+            <Link href={textbookPath} aria-current={isTextbook ? "page" : undefined}>{t("Textbook", "Giáo trình")}</Link>
           </nav>
           <div className="header-actions">
             {playerProfile && (
@@ -80,6 +106,7 @@ function AppRoutes() {
       <Switch>
         <Route path="/" component={PlayPage} />
         <Route path="/docs" component={DocsPage} />
+        <Route path="/learn/:chapter?" component={TextbookPage} />
         <Route component={NotFoundPage} />
       </Switch>
 
@@ -87,6 +114,7 @@ function AppRoutes() {
         <span>{t("Go", "Cờ Vây")}</span>
         <span className="footer-divider" aria-hidden="true">·</span>
         <span>{location === "/docs" ? t("Guide · Practice positions", "Cẩm nang · Thế cờ luyện tập")
+          : isTextbook ? t("Practice board · Black moves first", "Bàn tập · Đen đi trước")
           : playerColor === "black"
           ? t("You play Black and move first", "Bạn cầm Đen và đi trước")
           : playerColor === "white" ? t("You play White", "Bạn cầm Trắng") : t("Black plays first", "Đen đi trước")}</span>
