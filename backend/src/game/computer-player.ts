@@ -3,6 +3,7 @@ import {
   Stone,
   gtpCoordToPosition,
   positionToGtpCoord,
+  type DifficultyLevel,
   type GameMove,
   type MovePreview,
   type Position,
@@ -10,6 +11,10 @@ import {
 
 const computerPassThreshold = 10;
 const defaultKataGoTimeoutMs = 12000;
+// Stagger time limits too, so slow CPUs don't give every level the same search.
+const searchSeconds: Record<DifficultyLevel, number> = {
+  beginner: 2, easy: 2, medium: 3, hard: 5, master: 9, custom: 10,
+};
 
 export class ComputerPlayer {
   private readonly katagoServerUrl: string;
@@ -37,6 +42,8 @@ export class ComputerPlayer {
     const formattedMoves = game.getFormattedMoveHistory();
     const boardSize = game.getSize();
     const visits = game.getVisits();
+    const difficulty = game.getDifficulty();
+    const isBeginner = difficulty === 'beginner';
 
     const requestBody = {
       moves: formattedMoves,
@@ -45,47 +52,82 @@ export class ComputerPlayer {
       rules: 'chinese',
       komi: 7.5,
       maxVisits: visits,
-      // Leave time to return a move before the HTTP deadline on slower CPUs.
-      overrideSettings: { maxTime: 10 },
+      ...(isBeginner && { includePolicy: true }),
     };
 
-    const httpResponse = await fetch(`${this.katagoServerUrl}/api/v1/analysis`, {
+    const signal = AbortSignal.timeout(defaultKataGoTimeoutMs);
+    const analyze = (shouldUseHumanModel: boolean) => fetch(`${this.katagoServerUrl}/api/v1/analysis`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify(requestBody),
-      signal: AbortSignal.timeout(defaultKataGoTimeoutMs),
+      body: JSON.stringify({
+        ...requestBody,
+        overrideSettings: {
+          maxTime: searchSeconds[difficulty],
+          ...(shouldUseHumanModel && { humanSLProfile: 'rank_20k', ignorePreRootHistory: false }),
+        },
+      }),
+      signal,
     });
 
+    let httpResponse = await analyze(isBeginner);
+    // Older servers reject humanSLProfile if only the main network is loaded.
+    if (isBeginner && httpResponse.status === 400) {
+      await httpResponse.body?.cancel();
+      httpResponse = await analyze(false);
+    }
     if (!httpResponse.ok) {
       await httpResponse.body?.cancel();
       throw new Error(`server responded with HTTP ${httpResponse.status}`);
     }
 
-    const analysis = (await httpResponse.json()) as { moveInfos?: unknown };
+    const analysis = (await httpResponse.json()) as {
+      moveInfos?: unknown;
+      humanPolicy?: unknown;
+      policy?: unknown;
+    };
     const candidates = analysis?.moveInfos;
     if (!Array.isArray(candidates) || candidates.length === 0) {
       throw new Error('KataGo returned no candidates');
     }
 
-    if (game.getDifficulty() === 'beginner' && candidates.length > 1) {
-      const randomIndex = Math.floor(Math.random() * Math.min(3, candidates.length));
-      const [sampledMove] = candidates.splice(randomIndex, 1);
-      candidates.unshift(sampledMove);
-    }
-
-    for (const candidate of candidates) {
+    for (const [index, candidate] of candidates.entries()) {
       if (typeof candidate?.moveCoord !== 'string') continue;
       const coordinate = candidate.moveCoord.trim().toUpperCase();
-      if (coordinate === 'PASS') return { kind: 'pass' };
-      if (coordinate === 'RESIGN') return { kind: 'resign' };
+      if (coordinate === 'PASS' || coordinate === 'RESIGN') {
+        if (isBeginner && (index !== 0 || (candidate.order ?? 0) !== 0)) continue;
+        return { kind: coordinate === 'PASS' ? 'pass' : 'resign' };
+      }
 
       const position = gtpCoordToPosition(coordinate, boardSize);
       if (!position || positionToGtpCoord(position, boardSize) !== coordinate) continue;
-      if (this.isLegalMove(game, color, position)) {
-        return { kind: 'move', position };
+      if (!this.isLegalMove(game, color, position)) continue;
+      if (isBeginner) {
+        const sampled = this.sampleBeginnerMove(game, color, analysis.humanPolicy ?? analysis.policy);
+        if (sampled) return sampled;
       }
+      return { kind: 'move', position };
     }
     throw new Error('KataGo returned no legal move');
+  }
+
+  private sampleBeginnerMove(game: GoGame, color: Stone, policy: unknown): GameMove | undefined {
+    const size = game.getSize();
+    if (!Array.isArray(policy) || policy.length !== size * size + 1) return;
+
+    // Policy is row-major from the top left. Only the main search may decide to pass.
+    const choices: { position: Position; cumulative: number }[] = [];
+    let total = 0;
+    for (let index = 0; index < size * size; index += 1) {
+      const weight = policy[index];
+      if (!Number.isFinite(weight) || weight <= 0 || weight > 1) continue;
+      const position = { x: index % size, y: Math.floor(index / size) };
+      if (!this.isLegalMove(game, color, position)) continue;
+      total += weight;
+      choices.push({ position, cumulative: total });
+    }
+    const draw = Math.random() * total;
+    const chosen = choices.find(choice => draw < choice.cumulative);
+    if (chosen) return { kind: 'move', position: chosen.position };
   }
 
   private isLegalMove(game: GoGame, color: Stone, position: Position): boolean {

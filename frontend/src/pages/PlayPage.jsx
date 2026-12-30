@@ -4,11 +4,11 @@ import GoBoard from "../components/GoBoard.jsx";
 import { useGameSession } from "../context/GameSessionContext.jsx";
 
 const DIFFICULTY_OPTIONS = [
-  { id: "beginner", title: "Tập sự", visits: 5 },
-  { id: "easy", title: "Dễ", visits: 20 },
-  { id: "medium", title: "Trung bình", visits: 80 },
-  { id: "hard", title: "Khó", visits: 250 },
-  { id: "master", title: "Cao thủ", visits: 800 },
+  { id: "beginner", title: "Tập sự", visits: 2 },
+  { id: "easy", title: "Dễ", visits: 4 },
+  { id: "medium", title: "Trung bình", visits: 8 },
+  { id: "hard", title: "Khó", visits: 16 },
+  { id: "master", title: "Cao thủ", visits: 32 },
   { id: "custom", title: "Tùy chỉnh" },
 ];
 

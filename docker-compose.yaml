@@ -1,6 +1,6 @@
 services:
   katago:
-    image: ghcr.io/stubbi/katago-server:1.8.1-cpu
+    build: ./katago
     environment:
       RUST_LOG: info
     expose:

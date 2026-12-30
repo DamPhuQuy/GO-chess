@@ -13,11 +13,11 @@ export type DifficultyLevel =
   | 'custom';
 
 export const DIFFICULTY_VISITS: Record<Exclude<DifficultyLevel, 'custom'>, number> = {
-  beginner: 5,
-  easy: 20,
-  medium: 80,
-  hard: 250,
-  master: 800,
+  beginner: 2,
+  easy: 4,
+  medium: 8,
+  hard: 16,
+  master: 32,
 };
 
 const GTP_COLUMNS = 'ABCDEFGHJKLMNOPQRST';
