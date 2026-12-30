@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createInterface } from 'node:readline';
 import { after, before, test } from 'node:test';
+import { GoGame, Stone, gtpCoordToPosition, positionToGtpCoord } from '../dist/game/go-game.js';
 
 const directory = await mkdtemp(join(tmpdir(), 'goban-api-'));
 let server;
@@ -58,6 +59,50 @@ async function request(path, status, cookie = '', body) {
   }
   return payload;
 }
+
+test('the last neutral point in the beginner lesson reverses a half-point loss', () => {
+  const opening = 'D1 F1 D2 F2 D3 F3 D4 F4 D5 F5 D6 F6 D7 F7 D8 F8 D9 pass E1 pass E2 pass E3 pass E4 pass E6 pass E7 pass E8 pass E9 F9 pass';
+  for (const [finish, white, neutral, winner] of [['pass', 43.5, 1, 'black'], ['E5 pass pass', 44.5, 0, 'white']]) {
+    const game = new GoGame('last-point', 9);
+    for (const [index, coord] of `${opening} ${finish}`.split(' ').entries()) {
+      const move = coord === 'pass' ? { kind: 'pass' } : { kind: 'move', position: gtpCoordToPosition(coord, 9) };
+      game.play(index % 2 ? Stone.White : Stone.Black, move);
+    }
+    const { score } = game.getSnapshot().result;
+    assert.deepEqual([score.blackTotal, score.whiteTotal, score.neutralArea, score.winner], [44, white, neutral, winner]);
+  }
+});
+
+test('the 66-turn teaching game marks each empty point once and never adds prisoners to area', () => {
+  const game = new GoGame('score', 9);
+  const record = [
+    'C7 E7 G7 E5 C3 C5 G3 F3 D7 D6 F7 G4 E8 E6 C6 G2 H3 H4 G5 J3 H2 J2',
+    'F2 H1 C4 F5 B5 D4 D3 H5 G6 E9 E4 D5 F6 E3 F4 D4 D5 D2 E2 G3 C2 E1',
+    'D1 G1 F1 D8 C8 F8 D9 E7 F9 G8 E6 H7 H8 J8 G9 J7 H6 J6 pass J5 pass pass',
+  ].join(' ').split(' ');
+  const captures = { black: 0, white: 0 };
+  for (const [index, coord] of record.entries()) {
+    const move = coord === 'pass' ? { kind: 'pass' } : { kind: 'move', position: gtpCoordToPosition(coord, 9) };
+    game.play(index % 2 ? Stone.White : Stone.Black, move);
+    const snapshot = game.getSnapshot();
+    if (move.kind === 'pass') assert.equal(snapshot.lastMoveCaptures, undefined);
+    else captures[index % 2 ? 'white' : 'black'] += snapshot.lastMoveCaptures;
+    assert.deepEqual(snapshot.captures, captures);
+  }
+  const { board, result: { score } } = game.getSnapshot();
+  assert.deepEqual(captures, { black: 16, white: 3 });
+  assert.deepEqual([score.blackTotal, score.whiteTotal, score.neutralArea], [59, 27.5, 2]);
+  const owners = Object.values(score.territory);
+  assert.equal(owners.filter(owner => owner === 'black').length, 31);
+  assert.equal(owners.filter(owner => owner === 'white').length, 4);
+  assert.equal(score.territory.H9, 'neutral');
+  assert.equal(score.territory.J9, 'neutral');
+  board.forEach((row, y) => row.forEach((stone, x) => {
+    assert.equal(positionToGtpCoord({ x, y }, 9) in score.territory, stone === 'empty');
+  }));
+  score.territory.J9 = 'white';
+  assert.equal(game.getSnapshot().result.score.territory.J9, 'neutral');
+});
 
 test('guest bot games retain custom settings and moves after a restart', async () => {
   const snapshots = [];
@@ -140,6 +185,7 @@ test('only the host can cancel a waiting room and only participants can play', a
   const finished = await request(actions, 200, guest.cookie, pass);
   assert.equal(finished.result.reason, 'area_score');
   assert.equal(finished.result.score.whiteKomi, 7.5);
+  assert.equal(Object.values(finished.result.score.territory).filter(owner => owner === 'neutral').length, 81);
   await request(`users/${host.id}/games`, 403, outsider.cookie);
   for (const player of [host, guest]) {
     const history = await request(`users/${player.id}/games`, 200, player.cookie);

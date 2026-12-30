@@ -52,6 +52,7 @@ export interface CaptureCounts {
 }
 
 export interface GameScore {
+  territory: Record<string, 'black' | 'white' | 'neutral'>;
   blackArea: number;
   whiteArea: number;
   neutralArea: number;
@@ -89,6 +90,7 @@ export interface GameSnapshot extends GameMetadata {
   consecutivePasses: number;
   moveNumber: number;
   lastMove?: Position;
+  lastMoveCaptures?: number;
   status: 'active' | 'finished';
   difficulty: DifficultyLevel;
   visits: number;
@@ -122,6 +124,7 @@ export class GoGame {
   private moveNumber = 0;
   private boardBeforeLastMove: Stone[][] | undefined;
   private lastMove: Position | undefined;
+  private lastMoveCaptures = 0;
   private status: 'active' | 'finished' = 'active';
   private gameResult: GameResult | undefined;
   private readonly difficulty: DifficultyLevel;
@@ -218,12 +221,12 @@ export class GoGame {
 
     if (this.lastMove) {
       snapshot.lastMove = { ...this.lastMove };
+      snapshot.lastMoveCaptures = this.lastMoveCaptures;
     }
     if (this.gameResult) {
-      snapshot.result = {
-        ...this.gameResult,
-        ...(this.gameResult.score ? { score: { ...this.gameResult.score } } : {}),
-      };
+      const { score } = this.gameResult;
+      snapshot.result = { ...this.gameResult };
+      if (score) snapshot.result.score = { ...score, territory: { ...score.territory } };
     }
     if (this.metadata) {
       Object.assign(snapshot, this.metadata);
@@ -325,6 +328,7 @@ export class GoGame {
     this.consecutivePasses = 0;
     this.moveNumber += 1;
     this.lastMove = { x: position.x, y: position.y };
+    this.lastMoveCaptures = preview.capturedStones;
     this.toMove = this.opposite(color);
 
     if (color === Stone.Black) {
@@ -350,6 +354,7 @@ export class GoGame {
 
   private calculateAreaScore(): GameScore {
     const score: GameScore = {
+      territory: {},
       blackArea: 0,
       whiteArea: 0,
       neutralArea: 0,
@@ -377,12 +382,9 @@ export class GoGame {
         }
 
         const region = this.collectEmptyRegion({ x, y }, hasVisitedPosition);
-        if (region.isBorderedByBlack && !region.isBorderedByWhite) {
-          score.blackArea += region.size;
-        } else if (region.isBorderedByWhite && !region.isBorderedByBlack) {
-          score.whiteArea += region.size;
-        } else {
-          score.neutralArea += region.size;
+        score[`${region.owner}Area`] += region.points.length;
+        for (const point of region.points) {
+          score.territory[positionToGtpCoord(point, this.size)] = region.owner;
         }
       }
     }
@@ -395,10 +397,9 @@ export class GoGame {
   private collectEmptyRegion(
     start: Position,
     hasVisitedPosition: boolean[][],
-  ): { size: number; isBorderedByBlack: boolean; isBorderedByWhite: boolean } {
+  ): { points: Position[]; owner: 'black' | 'white' | 'neutral' } {
     const queue: Position[] = [start];
     hasVisitedPosition[start.y][start.x] = true;
-    let regionSize = 0;
     let isBorderedByBlack = false;
     let isBorderedByWhite = false;
 
@@ -406,7 +407,6 @@ export class GoGame {
     while (queuePosition < queue.length) {
       const position = queue[queuePosition]!;
       queuePosition += 1;
-      regionSize += 1;
       for (const neighbor of this.adjacentPositions(position)) {
         const stone = this.board[neighbor.y][neighbor.x];
         if (stone === Stone.Black) {
@@ -420,7 +420,8 @@ export class GoGame {
       }
     }
 
-    return { size: regionSize, isBorderedByBlack, isBorderedByWhite };
+    const owner = isBorderedByBlack === isBorderedByWhite ? 'neutral' : isBorderedByBlack ? 'black' : 'white';
+    return { points: queue, owner };
   }
 
   collectGroup(board: Stone[][], start: Position): StoneGroup {
